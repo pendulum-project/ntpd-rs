@@ -3,9 +3,9 @@ use std::net::IpAddr;
 use std::sync::{Arc, Mutex};
 use std::{net::SocketAddr, ops::Deref};
 
-use ntp_proto::{ProtocolVersion, SourceConfig};
 use statime_algo::LinkConfig;
 use statime_base::{Link, LinkId, PollIntervalLimits, SourceType, StdController};
+use statime_ntp::{ProtocolVersion, SourceConfig};
 use tokio::sync::mpsc;
 use tracing::warn;
 
@@ -178,12 +178,12 @@ mod tests {
     use std::sync::Arc;
 
     use clock_steering::unix::UnixClock;
-    use ntp_proto::ProtocolVersion;
+    use statime_ntp::ProtocolVersion;
 
-    use ntp_proto::SourceConfig;
     use statime_base::ClockId;
     use statime_base::Controller;
     use statime_base::Link;
+    use statime_ntp::SourceConfig;
     use tokio::sync::mpsc::{self, error::TryRecvError};
 
     use crate::daemon::clock::NtpClockWrapper;
