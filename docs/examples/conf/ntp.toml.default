@@ -45,7 +45,7 @@ count = 4
 single-jump-abort-threshold = "30m"
 # On startup a larger jump may occur, this sets limits for that initial jump
 startup-jump-abort-threshold = { forward="inf", backward = "1d" }
-# If, during the lifetime of the ntp-daemon the combined time of time jumps
+# If, during the lifetime of the statime-daemon the combined time of time jumps
 # exceeds this value, then the NTP daemon will stop, this is disabled by default
 #accumulated-jump-threshold = "30m"
 #[filter]
