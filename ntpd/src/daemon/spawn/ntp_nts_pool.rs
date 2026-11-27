@@ -4,14 +4,14 @@ use std::fmt::Display;
 use std::ops::Deref;
 use std::sync::{Arc, Mutex};
 
-use ntp_proto::tls_utils::Certificate;
 use statime_algo::LinkConfig;
 use statime_base::{Link, LinkId, PollIntervalLimits, SourceType, StdController};
+use statime_ntp::tls_utils::Certificate;
 use tokio::net::TcpStream;
 use tokio::sync::mpsc;
 use tracing::warn;
 
-use ntp_proto::{KeyExchangeClient, NtsClientConfig, NtsError, ProtocolVersion, SourceConfig};
+use statime_ntp::{KeyExchangeClient, NtsClientConfig, NtsError, ProtocolVersion, SourceConfig};
 
 use crate::daemon::dns::{KeResolutionResult, resolve_ke};
 use crate::daemon::ntp_source::SourceTask;

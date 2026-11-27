@@ -7,13 +7,13 @@ use std::{
     time::Duration,
 };
 
-use ntp_proto::ProtocolVersion;
 use serde::{
     Deserialize, Serialize,
     de::{self, Visitor},
 };
 use statime_base::PollIntervalLimits;
 use statime_config::{Configurable, ConfigurableAtomic, NonNegative, Positive};
+use statime_ntp::ProtocolVersion;
 
 #[cfg(target_os = "linux")]
 use crate::daemon::spawn::csptp::CsptpSpawnerConfig;

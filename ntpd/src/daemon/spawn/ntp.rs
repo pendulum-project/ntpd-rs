@@ -2,10 +2,10 @@ use std::fmt::Display;
 use std::sync::{Arc, Mutex};
 use std::{net::SocketAddr, ops::Deref};
 
-use ntp_proto::{ProtocolVersion, SourceConfig};
 use rustls23::pki_types::ServerName::IpAddress;
 use statime_algo::{LinkConfig, TrackedLinkConfig};
 use statime_base::{Link, PollIntervalLimits, SourceType, StdController};
+use statime_ntp::{ProtocolVersion, SourceConfig};
 use tokio::sync::mpsc;
 
 use crate::daemon::ntp_source::SourceTask;
@@ -156,12 +156,12 @@ mod tests {
     use std::sync::Arc;
 
     use clock_steering::unix::UnixClock;
-    use ntp_proto::ProtocolVersion;
+    use statime_ntp::ProtocolVersion;
 
-    use ntp_proto::SourceConfig;
     use statime_base::ClockId;
     use statime_base::Controller;
     use statime_base::Link;
+    use statime_ntp::SourceConfig;
     use tokio::sync::mpsc::{self, error::TryRecvError};
 
     use crate::daemon::clock::NtpClockWrapper;
