@@ -1062,7 +1062,7 @@ with the daemon.</p>
 <dt><code>-c</code> <em>path</em>, <code>--config</code>=<em>path</em></dt>
 <dd>Path to the configuration file from which the observation socket address
 will be retrieved. If not specified this defaults to
-<code>/etc/ntpd-rs/statime.toml</code>.</dd>
+<code>/etc/statime/statime.toml</code>.</dd>
 <dt><code>-f</code> <em>format</em>, <code>--format</code>=<em>format</em></dt>
 <dd>The output format for the status command. If not specified this defaults to
 <em>plain</em>. Alternatively the format <em>prometheus</em> is available to display the
@@ -1075,7 +1075,7 @@ output in an OpenMetrics/Prometheus compatible format.</dd>
 <h1 id="commands">COMMANDS</h1>
 <dl>
 <dt><code>validate</code></dt>
-<dd>Checks if the configuration specified (or <code>/etc/ntpd-rs/statime.toml</code> by
+<dd>Checks if the configuration specified (or <code>/etc/statime/statime.toml</code> by
 default) is valid.</dd>
 <dt><code>status</code></dt>
 <dd>Returns status information about the current state of the statime-daemon that

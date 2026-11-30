@@ -927,10 +927,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#ntp-proto" class="md-nav__link">
+  <a href="#statime-ntp" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ntp-proto
+        statime-ntp
       
     </span>
   </a>
@@ -971,10 +971,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#ntpd" class="md-nav__link">
+  <a href="#statime" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ntpd
+        statime
       
     </span>
   </a>
@@ -1225,10 +1225,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#ntp-proto" class="md-nav__link">
+  <a href="#statime-ntp" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ntp-proto
+        statime-ntp
       
     </span>
   </a>
@@ -1269,10 +1269,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#ntpd" class="md-nav__link">
+  <a href="#statime" class="md-nav__link">
     <span class="md-ellipsis">
       
-        ntpd
+        statime
       
     </span>
   </a>
@@ -1385,11 +1385,11 @@
 <li>Limit the scopes where we use unsafe code, ensuring that it is more
    straightforward to verify.</li>
 </ul>
-<p>The main <code>ntp-proto</code> and <code>ntpd</code> crates are set up such that neither contains any
+<p>The main <code>statime-ntp</code> and <code>statime</code> crates are set up such that neither contains any
 unsafe code. Unsafe code is limited to the (external) <code>timestamped-socket</code>, <code>clock-steering</code> and <code>pps-time</code> crates,
 which are purposefully kept small and only offer a safe API.</p>
-<h3 id="ntp-proto">ntp-proto</h3>
-<p>The <code>ntp-proto</code> crate contains the main <abbr title="Network Time Protocol">NTP</abbr> protocol implementation. It
+<h3 id="statime-ntp">statime-ntp</h3>
+<p>The <code>statime-ntp</code> crate contains the main <abbr title="Network Time Protocol">NTP</abbr> protocol implementation. It
 implements:</p>
 <ul>
 <li>Serialization and deserialization of the on-wire protocol.</li>
@@ -1411,13 +1411,13 @@ clock. Touching the system clock uses <code>libc</code> and is inherently unsafe
 <h3 id="pps-time">pps-time</h3>
 <p>The <a href="https://github.com/pendulum-project/pps-time"><code>pps-time</code> crate</a> wraps the system calls needed to interact with a <abbr title="Pulse Per Second">PPS</abbr> device. To
 interact with <abbr title="Pulse Per Second">PPS</abbr> devices <abbr title="input/output control">ioctl</abbr> system calls are used, which uses <code>libc</code> and is inherently unsafe.</p>
-<h3 id="ntpd">ntpd</h3>
-<p>The <code>ntpd</code> crate contains the code for all three end-user binaries that our
+<h3 id="statime">statime</h3>
+<p>The <code>statime</code> crate contains the code for all three end-user binaries that our
 project produces. This includes</p>
 <ul>
-<li><code>statime-daemon</code> (in <code>ntpd/src/daemon</code>)</li>
-<li><code>statime</code> (in <code>ntpd/src/ctl.rs</code>)</li>
-<li><code>statime-metrics</code> (in <code>ntpd/src/metrics</code>)</li>
+<li><code>statime-daemon</code> (in <code>statime/src/daemon</code>)</li>
+<li><code>statime</code> (in <code>statime/src/ctl.rs</code>)</li>
+<li><code>statime-metrics</code> (in <code>statime/src/metrics</code>)</li>
 </ul>
 <p>Each of these should mostly contain the actual execution code that calls each
 of the previously mentioned crates when required.</p>

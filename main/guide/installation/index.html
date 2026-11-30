@@ -1301,7 +1301,7 @@
 <h2 id="installers-packages">Installers &amp; Packages</h2>
 <p>The recommended way of installing ntpd-rs is through an installer or package manager for your system.</p>
 <h3 id="linux">Linux</h3>
-<p>We recommend the packages from our <a href="https://github.com/pendulum-project/ntpd-rs/releases">release page</a>. The package takes care of putting the configuration in the right place and setting up the recommended users and permissions. The default configuration file is located at <code>/etc/ntpd-rs/statime.toml</code></p>
+<p>We recommend the packages from our <a href="https://github.com/pendulum-project/ntpd-rs/releases">release page</a>. The package takes care of putting the configuration in the right place and setting up the recommended users and permissions. The default configuration file is located at <code>/etc/statime/statime.toml</code></p>
 <p>On a Debian based Linux, the <code>.deb</code> package can be installed with
 <div class="language-console highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">$ </span>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>/path/to/deb/file.deb
 </span></code></pre></div></p>
@@ -1310,7 +1310,7 @@
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="gp">$ </span>sudo<span class="w"> </span>systemctl<span class="w"> </span>start<span class="w"> </span>ntpd-rs
 </span></code></pre></div></p>
 <h3 id="freebsd">FreeBSD</h3>
-<p>The ntpd-rs binary is available on <a href="https://www.freshports.org/net/ntpd-rs/">ports</a>. The default configuration file is located at <code>%%ETCDIR%%/statime.toml</code>, which typically resolves to <code>/usr/local/etc/ntpd-rs/statime.toml</code>.</p>
+<p>The ntpd-rs binary is available on <a href="https://www.freshports.org/net/ntpd-rs/">ports</a>. The default configuration file is located at <code>%%ETCDIR%%/statime.toml</code>, which typically resolves to <code>/usr/local/etc/statime/statime.toml</code>.</p>
 <h3 id="macos">macOS</h3>
 <p>There is no package or installer for macOS at the moment.</p>
 <h2 id="install-from-source">Install From Source</h2>
@@ -1324,7 +1324,7 @@ ntpd-rs run</p>
 <p>This produces a <code>statime-daemon</code> binary at <code>target/release/statime-daemon</code>, which is the
 main <abbr title="Network Time Protocol">NTP</abbr> daemon. Running it from the command line to test it should provide output like:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>&gt; sudo target/release/statime-daemon -c pkg/common/statime.toml.default
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>2023-09-04T12:01:44.055104Z  WARN ntpd::daemon::observer: Abnormal termination of the state observer: Could not create observe socket at "/run/ntpd-rs/observe" because its parent directory does not exist
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>2023-09-04T12:01:44.055104Z  WARN ntpd::daemon::observer: Abnormal termination of the state observer: Could not create observe socket at "/run/statime/observe" because its parent directory does not exist
 </span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>2023-09-04T12:01:44.055183Z  WARN ntpd::daemon::observer: The state observer will not be available
 </span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>2023-09-04T12:01:44.071353Z  INFO ntpd::daemon::system: new source source_id=SourceId(1) addr=185.172.91.110:123 spawner=SpawnerId(1)
 </span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>2023-09-04T12:01:44.071735Z  INFO ntpd::daemon::system: new source source_id=SourceId(2) addr=162.159.200.1:123 spawner=SpawnerId(1)
@@ -1338,7 +1338,7 @@ main <abbr title="Network Time Protocol">NTP</abbr> daemon. Running it from the 
 <p>To use this binary as your system <abbr title="Network Time Protocol">NTP</abbr> daemon, you must also:</p>
 <ul>
 <li>move the <code>statime-daemon</code> binary to an appropriate location (e.g. <code>/usr/bin</code>),</li>
-<li>set up a configuration in <code>/etc/ntpd-rs/statime.toml</code> (we suggest copying the configuration under <code>docs/examples/conf/statime.toml.default</code>),</li>
+<li>set up a configuration in <code>/etc/statime/statime.toml</code> (we suggest copying the configuration under <code>docs/examples/conf/statime.toml.default</code>),</li>
 <li>set permissions for the binary and config file for the binary to be able to run and read the configuration,</li>
 <li>configure the binary to be run as a system service.</li>
 </ul>
@@ -1376,14 +1376,14 @@ main <abbr title="Network Time Protocol">NTP</abbr> daemon. Running it from the 
 </span><span id="__span-4-22"><a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="na">WantedBy</span><span class="o">=</span><span class="s">multi-user.target</span>
 </span></code></pre></div>
 <p>Note that this requires an ntpd-rs user to be present on the system, which can be created with
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>sudo<span class="w"> </span>adduser<span class="w"> </span>--system<span class="w"> </span>--home<span class="w"> </span>/var/lib/ntpd-rs/<span class="w"> </span>--group<span class="w"> </span>ntpd-rs
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>sudo<span class="w"> </span>adduser<span class="w"> </span>--system<span class="w"> </span>--home<span class="w"> </span>/var/lib/statime/<span class="w"> </span>--group<span class="w"> </span>ntpd-rs
 </span></code></pre></div>
 or if your system doesn't have adduser
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>sudo<span class="w"> </span>useradd<span class="w"> </span>--home-dir<span class="w"> </span>/var/lib/ntpd-rs<span class="w"> </span>--system<span class="w"> </span>--create-home<span class="w"> </span>--user-group<span class="w"> </span>ntpd-rs
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>sudo<span class="w"> </span>useradd<span class="w"> </span>--home-dir<span class="w"> </span>/var/lib/statime<span class="w"> </span>--system<span class="w"> </span>--create-home<span class="w"> </span>--user-group<span class="w"> </span>ntpd-rs
 </span></code></pre></div></p>
 <p>This user must have access to the configuration folder:
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>sudo<span class="w"> </span>chown<span class="w"> </span>ntpd-rs:ntpd-rs<span class="w"> </span>/etc/ntpd-rs/statime.toml
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>sudo<span class="w"> </span>chmod<span class="w"> </span><span class="m">0644</span><span class="w"> </span>/etc/ntpd-rs/statime.toml
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>sudo<span class="w"> </span>chown<span class="w"> </span>ntpd-rs:ntpd-rs<span class="w"> </span>/etc/statime/statime.toml
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>sudo<span class="w"> </span>chmod<span class="w"> </span><span class="m">0644</span><span class="w"> </span>/etc/nstatime/statime.toml
 </span></code></pre></div></p>
 <h4 id="freebsd_1">FreeBSD</h4>
 <p>This is the <a href="https://github.com/freebsd/freebsd-ports/blob/main/net/ntpd-rs/files/ntp_daemon.in">rc script</a> used by the <a href="https://www.freshports.org/net/ntpd-rs/">ntpd-rs package on freshports</a>.</p>

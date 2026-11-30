@@ -1264,7 +1264,7 @@
 </ul>
 <p>The observability socket can be enabled by adding the following to the configuration:
 <div class="language-toml highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">[observability]</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">observation-path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/var/run/ntpd-rs/observe"</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">observation-path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/var/run/statime/observe"</span>
 </span></code></pre></div></p>
 <p>Next, configure your system to run the statime-metrics binary as a service. For systemd based systems, an example is provided below.
 <div class="language-ini highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">[Unit]</span>
