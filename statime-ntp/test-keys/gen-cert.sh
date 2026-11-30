@@ -16,7 +16,7 @@ if [ -z "$1" ]; then
 	exit
 fi
 
-NAME="${1:-ntpd-rs.test}"
+NAME="${1:-statime.test}"
 CA="${2:-testca}"
 FILENAME="${3:-$NAME}"
 

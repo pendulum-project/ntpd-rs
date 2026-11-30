@@ -1,4 +1,4 @@
-//! Network handling for PTP/CSPTP in ntpd-rs/statime.
+//! Network handling for PTP/CSPTP.
 //!
 //! This crate provides abstractions for dealing with the fact that both PTP
 //! and CSPTP need sockets with local bindings on ports 319 and 320. The
@@ -7,12 +7,11 @@
 //! one socket, making implementing of simultaneous use of PTP and CSPTP, as
 //! well as more than one CSPTP connection at the same time, easier.
 //!
-//! This is mostly intended as an internal crate for the ntpd-rs/statime
-//! ecosystem, though we plan to keep the version numbering consistent with
-//! semver. Be aware that we might be making breaking changes fairly often
-//! though when using this crate, and that we might not be receptive to changes
-//! making it work better for your particular use case if those changes have no
-//! value for ntpd-rs/statime ecosystem.
+//! This is mostly intended as an internal crate, though we plan to keep the
+//! version numbering consistent with semver. Be aware that we might be making
+//! breaking changes fairly often though when using this crate, and that we
+//! might not be receptive to changes making it work better for your particular
+//! use case if those changes have no value for us.
 #![cfg(target_os = "linux")]
 
 use std::{

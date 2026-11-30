@@ -1,12 +1,12 @@
 # Exporting metrics
 
-Ntpd-rs supports exporting key operational metrics to an external [prometheus](https://prometheus.io/) instance.
+Statime supports exporting key operational metrics to an external [prometheus](https://prometheus.io/) instance.
 
 ## Installed from package
 
-If ntpd-rs was installed from the packages distributed by us, the default configuration will already have enabled the observation socket. Furthermore, these packages contain a systemd unit file that enables the metrics exporter with a reasonable configuration. This can be enabled with
+If Statime was installed from the packages distributed by us, the default configuration will already have enabled the observation socket. Furthermore, these packages contain a systemd unit file that enables the metrics exporter with a reasonable configuration. This can be enabled with
 ```sh
-sudo systemctl enable --now ntpd-rs-metrics
+sudo systemctl enable --now statime-metrics
 ```
 
 After enabling the metrics exporter, a prometheus metrics dataset will be served on `127.0.0.1:9975/metrics` by default. This can be adjusted with the following configuration section in [statime.toml](../man/statime.toml.5.md#observability) to expose this to Prometheus:
@@ -119,7 +119,7 @@ ntp_server_nts_nak_packets_total{listen_address="0.0.0.0:123"} 0
 
 When installed through cargo or from source, two things need to be configured manually: 
 
-- Enable the observability socket in the ntpd-rs configuration.
+- Enable the observability socket in the Statime configuration.
 - Configure the system to run statime-metrics as a service.
 
 The observability socket can be enabled by adding the following to the configuration:
@@ -131,17 +131,17 @@ observation-path = "/var/run/statime/observe"
 Next, configure your system to run the statime-metrics binary as a service. For systemd based systems, an example is provided below.
 ```ini
 [Unit]
-Description=Network Time Service (ntpd-rs) metrics exporter
-Documentation=https://github.com/pendulum-project/ntpd-rs
+Description=Network Time Service (Statime) metrics exporter
+Documentation=https://github.com/trifectatechfoundation/statime
 
 [Service]
 Type=notify
 Restart=yes
 ExecStart=/usr/bin/statime-metrics
 Environment="RUST_LOG=info"
-RuntimeDirectory=ntpd-rs-observe
-User=ntpd-rs-observe
-Group=ntpd-rs-observe
+RuntimeDirectory=statime-observe
+User=statime-observe
+Group=statime-observe
 
 [Install]
 WantedBy=multi-user.target

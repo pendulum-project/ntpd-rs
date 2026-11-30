@@ -17,7 +17,7 @@ encrypted. Third parties can thus see what the exchanged time information was,
 but they cannot modify it.
 
 ## Using an NTS source
-You can use existing public NTS servers with ntpd-rs by simply adding a source
+You can use existing public NTS servers with Statime by simply adding a source
 with mode `nts`. For example, [netnod] has public NTS servers, to use them you
 simply configure a source like this:
 
@@ -44,7 +44,7 @@ certificate-authority = "/path/to/certificate/authority.pem"
 
 !!! Warning
 
-    The ntpd-rs daemon does not support self-signed certificates. Servers that
+    The Statime daemon does not support self-signed certificates. Servers that
     only have a self-signed certificate cannot be used. Either setup a private
     certificate authority and use that CA to sign the certificate for the
     server, or choose an alternative NTS server.
@@ -100,7 +100,7 @@ private-key-path = "/path/to/private.key"
 
 !!! Note
 
-    The ntpd-rs daemon currently does not support running an NTS server without
+    The Statime daemon currently does not support running an NTS server without
     an associated domain name through which its clients reach it. If you are
     setting up your own private CA, you can however setup a local domain name
     (e.g. `example-nts.local`), such as one configured through `/etc/hosts`.
@@ -158,7 +158,7 @@ Once you've installed certbot, you can run a simple command to get a certificate
 for your domain, replacing the email address and domain name with your own:
 
 ```sh
-certbot certonly --standalone -n --email "[you@example.com]" --agree-tos -d "[time.example.com]" --deploy-hook "systemctl restart ntpd-rs"
+certbot certonly --standalone -n --email "[you@example.com]" --agree-tos -d "[time.example.com]" --deploy-hook "systemctl restart statime"
 ```
 
 The command above assumes that traffic from TCP port 80 can be received from the
@@ -170,8 +170,8 @@ guide. Please read the [certbot documentation][3] for more details.
 
 Certbot automatically sets up a task that renews these certificates, because
 Let's Encrypt certificates are valid for only 90 days. The `--deploy-hook`
-argument tells certbot to restart the ntpd-rs daemon whenever a new certificate
-is issued, because ntpd-rs does not automatically reload the certificate files.
+argument tells certbot to restart the Statime daemon whenever a new certificate
+is issued, because Statime does not automatically reload the certificate files.
 
 We can now update our configuration with the paths of the generated certificate
 files (replacing the domain name with the domain name for which you requested a
@@ -184,7 +184,7 @@ certificate-chain-path = "/etc/letsencrypt/live/[time.example.com]/fullchain.pem
 private-key-path = "/etc/letsencrypt/live/[time.example.com]/privkey.pem"
 ```
 
-Finally, restart the ntpd-rs daemon using `systemctl restart ntpd-rs`. Your
+Finally, restart the Statime daemon using `systemctl restart statime`. Your
 server should now be able to handle NTS traffic!
 
 [3]: https://eff-certbot.readthedocs.io/en/stable/using.html
@@ -211,12 +211,12 @@ with your own as before):
 ```sh
 cat <<'EOF' > /etc/cron.daily/renew-certificate
 #!/usr/bin/env bash
-lego --email "[you@example.com]" --http --domains "[time.example.com]" --accept-tos --path /var/lib/lego renew --renew-hook "systemctl restart ntpd-rs
+lego --email "[you@example.com]" --http --domains "[time.example.com]" --accept-tos --path /var/lib/lego renew --renew-hook "systemctl restart statime
 EOF
 chmod +x /etc/cron.daily/renew-certificate
 ```
 
-Because the ntpd-rs daemon does not automatically restart whenever the
+Because the Statime daemon does not automatically restart whenever the
 certificates are updated, we instruct lego to restart our daemon using the
 `--renew-hook` argument.
 
@@ -238,7 +238,7 @@ certificate-chain-path = "/var/lib/lego/certificates/[time.example.com].crt"
 private-key-path = "/var/lib/lego/certificates/[time.example.com].key"
 ```
 
-Finally, restart the ntpd-rs daemon using `systemctl restart ntpd-rs`. Your
+Finally, restart the Statime daemon using `systemctl restart statime`. Your
 server should now be able to handle NTS traffic!
 
 [4]: https://github.com/go-acme/lego

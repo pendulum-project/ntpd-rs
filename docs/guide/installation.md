@@ -2,11 +2,11 @@
 
 ## Installers & Packages
 
-The recommended way of installing ntpd-rs is through an installer or package manager for your system.
+The recommended way of installing Statime is through an installer or package manager for your system.
 
 ### Linux
 
-We recommend the packages from our [release page](https://github.com/pendulum-project/ntpd-rs/releases). The package takes care of putting the configuration in the right place and setting up the recommended users and permissions. The default configuration file is located at `/etc/statime/statime.toml`
+We recommend the packages from our [release page](https://github.com/trifectatechfoundation/statime/releases). The package takes care of putting the configuration in the right place and setting up the recommended users and permissions. The default configuration file is located at `/etc/statime/statime.toml`
 
 On a Debian based Linux, the `.deb` package can be installed with
 ```console
@@ -16,12 +16,12 @@ $ sudo apt install /path/to/deb/file.deb
 On a Red Hat based Linux, the `.rpm` package can be installed with
 ```console
 $ sudo dnf install /path/to/rpm/file.rpm
-$ sudo systemctl start ntpd-rs
+$ sudo systemctl start statime
 ```
 
 ### FreeBSD
 
-The ntpd-rs binary is available on [ports](https://www.freshports.org/net/ntpd-rs/). The default configuration file is located at `%%ETCDIR%%/statime.toml`, which typically resolves to `/usr/local/etc/statime/statime.toml`.
+The Statime binary is available on [ports](https://www.freshports.org/net/ntpd-rs/). The default configuration file is located at `%%ETCDIR%%/statime.toml`, which typically resolves to `/usr/local/etc/statime/statime.toml`.
 
 ### macOS
 
@@ -30,10 +30,10 @@ There is no package or installer for macOS at the moment.
 ## Install From Source
 
 On platforms without an installer or package, building from source is an option.
-ntpd-rs is written in rust. We strongly recommend using [rustup] to install a
+Statime is written in rust. We strongly recommend using [rustup] to install a
 rust toolchain, because the version provided by system package managers tends to
 be out of date. Be sure to use a recent version of the rust compiler. To build
-ntpd-rs run
+Statime run
 
 ```sh
 cargo build --release
@@ -69,18 +69,18 @@ It is by far the easiest to have your operating system and standard tools take c
 
 - ensure that no competing NTP daemon is running
 - ensure that the daemon is started on startup
-- handling the ntpd-rs logs
+- handling the Statime logs
 
 Below are configurations for Linux (using `SystemD`) and FreeBSD (using a .rc file).
 
 #### Linux + SystemD
 
-This is the SystemD configuration used by the ntpd-rs Linux installer.
+This is the SystemD configuration used by the Statime Linux installer.
 
 ```ini
 [Unit]
 Description=Rust Network Time Service
-Documentation=https://github.com/pendulum-project/ntpd-rs
+Documentation=https://github.com/trifectatechfoundation/statime
 After=network-online.target
 Wants=network-online.target
 Conflicts=systemd-timesyncd.service ntp.service chrony.service
@@ -90,9 +90,9 @@ Type=notify
 Restart=no
 ExecStart=/usr/local/bin/statime-daemon
 Environment="RUST_LOG=info"
-RuntimeDirectory=ntpd-rs
-User=ntpd-rs
-Group=ntpd-rs
+RuntimeDirectory=statime
+User=statime
+Group=statime
 AmbientCapabilities=CAP_SYS_TIME
 # Note: when running a server on the default port 123, permissions to bind to
 # low (<1024) ports is also needed, which can be given with
@@ -102,18 +102,18 @@ AmbientCapabilities=CAP_SYS_TIME
 WantedBy=multi-user.target
 ```
 
-Note that this requires an ntpd-rs user to be present on the system, which can be created with
+Note that this requires a `statime` user to be present on the system, which can be created with
 ```sh
-sudo adduser --system --home /var/lib/statime/ --group ntpd-rs
+sudo adduser --system --home /var/lib/statime/ --group statime
 ```
 or if your system doesn't have adduser
 ```sh
-sudo useradd --home-dir /var/lib/statime --system --create-home --user-group ntpd-rs
+sudo useradd --home-dir /var/lib/statime --system --create-home --user-group statime
 ```
 
 This user must have access to the configuration folder:
 ```sh
-sudo chown ntpd-rs:ntpd-rs /etc/statime/statime.toml
+sudo chown statime:statime /etc/statime/statime.toml
 sudo chmod 0644 /etc/nstatime/statime.toml
 ```
 
@@ -138,7 +138,7 @@ load_rc_config $name
 
 ntp_daemon_enable=${ntp_daemon_enable-"NO"}
 ntp_daemon_config=${ntp_daemon_config-"%%ETCDIR%%/statime.toml"}
-ntp_daemon_socket=${ntp_daemon_socket-"/var/run/ntpd-rs"}
+ntp_daemon_socket=${ntp_daemon_socket-"/var/run/statime"}
 
 command="/usr/bin/true"
 procname="/usr/sbin/daemon"

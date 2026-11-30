@@ -14,11 +14,11 @@ The used methodology is entirely manual, but is derived from
 
 We model the following actors:
 
-- System Admin: Administrator of the system running ntpd-rs
-- System User: Non-administrator user of the system running ntpd-rs
+- System Admin: Administrator of the system running Statime
+- System User: Non-administrator user of the system running Statime
 - Reference Source: A remote time server we use as a source for our time.
 - External Client: A remote user that is allowed to use this instance of
-  ntpd-rs to receive time.
+  Statime to receive time.
 - Anonymous: Any other party
 
 ### Assets
@@ -432,7 +432,7 @@ We model the following assets:
 
 ![](flowdiagram.svg)
 
-- The security boundaries between the admin and system users and ntpd-rs run
+- The security boundaries between the admin and system users and Statime run
   through the Unix sockets used for communication.
 - The security boundaries for reference sources and external clients run
   through the network sockets used for communication.

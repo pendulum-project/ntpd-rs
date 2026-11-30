@@ -20,10 +20,10 @@ const USAGE_MSG: &str = "\
 usage: statime-metrics [-c PATH]
        statime-metrics -h | statime-metrics -v";
 
-const DESCRIPTOR: &str = "statime-metrics - serve ntpd-rs openmetrics via http";
+const DESCRIPTOR: &str = "statime-metrics - serve Statime openmetrics via http";
 
 const HELP_MSG: &str = "Options:
-  -c, --config=CONFIG                  ntpd-rs configuration file (default:
+  -c, --config=CONFIG                  Statime configuration file (default:
                                        /etc/statime/statime.toml)
   -h, --help                           display this help text
   -v, --version                        display version information";
@@ -331,7 +331,7 @@ mod tests {
     async fn deny_non_get_request() {
         let mut example = b"POST / HTTP/1.1\r\n\r\n".to_vec();
         let mut cursor = Cursor::new(&mut example);
-        let res = handle_connection(&mut cursor, Path::new("/tmp/ntpd-rs.sock")).await;
+        let res = handle_connection(&mut cursor, Path::new("/tmp/statime.sock")).await;
         let err = res.unwrap_err();
         assert_eq!(err.kind(), std::io::ErrorKind::InvalidInput);
         assert_eq!(err.to_string(), "Expected GET request");
@@ -341,7 +341,7 @@ mod tests {
     async fn does_not_accept_large_requests() {
         let mut example = [1u8; 4096].to_vec();
         let mut cursor = Cursor::new(&mut example);
-        let res = handle_connection(&mut cursor, Path::new("/tmp/ntpd-rs.sock")).await;
+        let res = handle_connection(&mut cursor, Path::new("/tmp/statime.sock")).await;
         let err = res.unwrap_err();
         assert_eq!(err.kind(), std::io::ErrorKind::InvalidInput);
         assert_eq!(err.to_string(), "Request too long");

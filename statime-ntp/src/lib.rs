@@ -1,9 +1,9 @@
-//! This crate contains packet parsing and algorithm code for ntpd-rs and is not
+//! This crate contains packet parsing and algorithm code for Statime and is not
 //! intended as a public interface at this time. It follows the same version as the
-//! main ntpd-rs crate, but that version is not intended to give any stability
+//! main Statime crate, but that version is not intended to give any stability
 //! guarantee. Use at your own risk.
 //!
-//! Please visit the [ntpd-rs](https://github.com/pendulum-project/ntpd-rs) project
+//! Please visit the [Statime](https://github.com/trifectatechfoundation/statime) project
 //! for more information.
 #![forbid(unsafe_code)]
 #![allow(missing_docs)]

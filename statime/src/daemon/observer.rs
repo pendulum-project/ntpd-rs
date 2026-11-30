@@ -54,8 +54,8 @@ impl Default for ProgramData {
     fn default() -> Self {
         Self {
             version: env!("CARGO_PKG_VERSION").to_owned(),
-            build_commit: env!("NTPD_RS_GIT_REV").to_owned(),
-            build_commit_date: env!("NTPD_RS_GIT_DATE").to_owned(),
+            build_commit: env!("STATIME_GIT_REV").to_owned(),
+            build_commit_date: env!("STATIME_GIT_DATE").to_owned(),
             uptime_seconds: 0.0,
             now: Timestamp::from_seconds_nanos_since_unix_epoch(0, 0),
         }

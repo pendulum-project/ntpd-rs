@@ -1,14 +1,14 @@
 [Unit]
-Description=Network Time Service (ntpd-rs) metrics exporter
-Documentation=https://github.com/pendulum-project/ntpd-rs
+Description=Network Time Service (Statime) metrics exporter
+Documentation=https://github.com/trifectatechfoundation/statime
 
 [Service]
 Type=notify
 Restart=always
 ExecStart=/usr/bin/statime-metrics
 Environment="RUST_LOG=info"
-User=ntpd-rs-observe
-Group=ntpd-rs-observe
+User=statime-observe
+Group=statime-observe
 
 [Install]
 WantedBy=multi-user.target

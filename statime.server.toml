@@ -21,7 +21,7 @@ count = 4
 type = "ntp"
 listen = "[::]:123"
 
-# Below are configured various thresholds beyond which ntpd-rs will not
+# Below are configured various thresholds beyond which Statime will not
 # change the system clock. CHANGE THESE TO MATCH YOUR SECURITY NEEDS!
 # For guidance, see OPERATIONAL_CONSIDERATIONS.md
 [system-clock]

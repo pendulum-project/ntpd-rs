@@ -25,10 +25,10 @@ resolver = "3"
 version = "2.0.0-alpha.20261113"
 edition = "2024"
 license = "Apache-2.0 OR MIT"
-repository = "https://github.com/pendulum-project/ntpd-rs"
-homepage = "https://github.com/pendulum-project/ntpd-rs"
+repository = "https://github.com/trifectatechfoundation/statime"
+homepage = "https://github.com/trifectatechfoundation/statime"
 readme = "./README.md"
-description = "Full-featured implementation of NTP with NTS support"
+description = "A full-featured time synchronization daemon, including NTP, NTS and CSPTP support."
 publish = true
 rust-version = "1.95" # MSRV
 

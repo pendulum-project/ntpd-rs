@@ -8,14 +8,14 @@ differences:
   details that were in the previous versions (none of the major NTP
   implementations follow these details precisely, as they are known to be
   suboptimal).
-- Support for anything but client and server modes is dropped (ntpd-rs already
+- Support for anything but client and server modes is dropped (Statime already
   only supports these modes).
 - Fields in the NTP server and client messages have been defined more clearly.
 - NTPv5 has a better mechanism for handling loop detection.
 - Several other minor improvements and changes.
 
 All of this taken together, we believe that NTPv5 is a significant improvement
-over NTPv4. Because of this, you can already use ntpd-rs as an NTPv5 client or
+over NTPv4. Because of this, you can already use Statime as an NTPv5 client or
 server, but this functionality is still experimental and is not enabled by
 default.
 
@@ -23,7 +23,7 @@ Version 5 of the NTP protocol is however not backwards compatible with earlier
 versions of the protocol, given that some of the fields changed. This is why an
 upgrade mechanism is introduced in NTPv5, that allows a client to start with a
 NTPv4 packet, and allows the server to upgrade the client to NTPv5. The following
-sections describe how to enable this experimental NTPv5 support in ntpd-rs when
+sections describe how to enable this experimental NTPv5 support in Statime when
 used as a client and when used as a server.
 
 !!! Warning

@@ -20,7 +20,7 @@ echo "--- Running on toolchain '${toolchain}', make sure the llvm-tools componen
 echo "--- Host target is '$host_target'"
 
 for target in "${targets[@]}"; do
-    dbg_sym_tar="ntpd-rs_dbg_$package_version-$target.tar.gz"
+    dbg_sym_tar="statime_dbg_$package_version-$target.tar.gz"
 
     echo "--- Calling cross for building statime package for target '$target'"
     cross build --target "$target" --package statime --release --features "${RELEASE_FEATURES:-}"

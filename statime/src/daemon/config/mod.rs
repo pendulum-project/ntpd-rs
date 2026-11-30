@@ -490,7 +490,7 @@ impl Config {
             SourceConfig::Csptp(_) => false,
         }) {
             warn!(
-                "Forcing a source into NTPv5, which is still a draft. There is no guarantee that the server will remain compatible with this or future versions of ntpd-rs."
+                "Forcing a source into NTPv5, which is still a draft. There is no guarantee that the server will remain compatible with this or future versions of Statime."
             );
             ok = false;
         }

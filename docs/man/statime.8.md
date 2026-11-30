@@ -1,10 +1,10 @@
 <!-- ---
-title: STATIME(8) ntpd-rs 2.0.0-alpha.20261113 | ntpd-rs
+title: STATIME(8) Statime 2.0.0-alpha.20261113 | Statime
 --- -->
 
 # NAME
 
-`statime` - management client for the ntpd-rs statime-daemon process
+`statime` - management client for statime-daemon
 
 # SYNOPSIS
 
@@ -17,7 +17,7 @@ title: STATIME(8) ntpd-rs 2.0.0-alpha.20261113 | ntpd-rs
 # DESCRIPTION
 
 The `statime` management client allows management of some aspects of the
-ntpd-rs daemon. Currently the management client only allows displaying the
+Statime daemon. Currently the management client only allows displaying the
 current status of the daemon and validating a configuration file for usage
 with the daemon.
 

@@ -1,14 +1,14 @@
 # Getting started
 
-Ntpd-rs is an implementation of the NTP protocol. It aims to synchronize your system's clock to time received from the internet. It can also, when [configured as server](server-setup.md), provide time to other machines on the network.
+Statime is an implementation of the NTP protocol. It aims to synchronize your system's clock to time received from the internet. It can also, when [configured as server](server-setup.md), provide time to other machines on the network.
 
 ## Installation
 
-Installation instructions for your system can be found in the [installation guide](installation.md). For first time users, we strongly recommend using either your OS package repository packages, or the packages we provide. If you have installed ntpd-rs from source, and you have installed files in different locations than the default, you may need to modify the instructions below.
+Installation instructions for your system can be found in the [installation guide](installation.md). For first time users, we strongly recommend using either your OS package repository packages, or the packages we provide. If you have installed statime from source, and you have installed files in different locations than the default, you may need to modify the instructions below.
 
 ## Checking the synchronization.
 
-The default configuration for ntpd-rs  sets it up to synchronize with four servers chosen from [the NTP pool](https://www.ntppool.org). We can check its synchronization status using:
+The default configuration for statime sets it up to synchronize with four servers chosen from [the NTP pool](https://www.ntppool.org). We can check its synchronization status using:
 ```sh
 statime status
 ```
@@ -46,7 +46,7 @@ The final section is empty, but if we were running a server, it would show stati
 
 ## Configuring a custom time source
 
-The sources ntpd-rs uses to get the current time can be configured in the `/etc/statime/statime.toml` configuration file. Suppose that, in addition to the sources from the NTP pool, we also always want to use two sources from the [time.nl](https://time.nl) pool. To do this, we add the following lines to the configuration file:
+The sources Statime uses to get the current time can be configured in the `/etc/statime/statime.toml` configuration file. Suppose that, in addition to the sources from the NTP pool, we also always want to use two sources from the [time.nl](https://time.nl) pool. To do this, we add the following lines to the configuration file:
 ```toml
 [[source]]
 mode = "pool"
@@ -54,7 +54,7 @@ address = "ntp.time.nl"
 count = 2
 ```
 
-After restarting the daemon (using `sudo systemctl restart ntpd-rs` if you are using Linux) and waiting a bit for it to synchronize, the status now looks like
+After restarting the daemon (using `sudo systemctl restart statime` if you are using Linux) and waiting a bit for it to synchronize, the status now looks like
 ```
 Synchronization status:
 Dispersion: 0.000123s, Delay: 0.005496s
@@ -96,5 +96,5 @@ can take a look at [using NTS](nts.md).
 
 Setting up your own time server is explained in our [server setup guide](server-setup.md).
 
-When operating ntpd-rs as part of a larger critical system, you may also be
-interested in our [guidance on hardening ntpd-rs](security-guidance.md).
+When operating Statime as part of a larger critical system, you may also be
+interested in our [guidance on hardening Statime](security-guidance.md).

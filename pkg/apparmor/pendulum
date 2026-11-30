@@ -9,7 +9,7 @@ include <tunables/global>
 # but for development this profile is easier to work with.
 #
 # Load it using `apparmor_parser -r pkg/apparmor/pendulum`
-# and then apply it using `aa-exec -p pendulum -- <ntpd-rs command>`
+# and then apply it using `aa-exec -p pendulum -- <statime command>`
 #
 profile pendulum flags=(enforce) {
   include <abstractions/base>
@@ -27,9 +27,9 @@ profile pendulum flags=(enforce) {
 
   /run/statime/**     rw,
 
-  # NOTE: this is for development only, assuming ntpd-rs is checked out in your home folder
-  @{HOME}/ntpd-rs/**   r,
-  @{HOME}/**/ntpd-rs/**   r,
+  # NOTE: this is for development only, assuming Statime is checked out in your home folder
+  @{HOME}/statime/**   r,
+  @{HOME}/**/statime/**   r,
 
   # NOTE: site-specific additions and overrides; this should probably also be something like
   # local/home.usr.sbin.statime-daemon if we turn this into an attached profile
