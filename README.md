@@ -1,31 +1,40 @@
-![checks](https://github.com/pendulum-project/ntpd-rs/actions/workflows/checks.yaml/badge.svg?branch=main)
-[![codecov](https://codecov.io/gh/pendulum-project/ntpd-rs/branch/main/graph/badge.svg?token=WES1JIYUJH)](https://codecov.io/gh/pendulum-project/ntpd-rs)
+![checks](https://github.com/trifectatechfoundation/statime/actions/workflows/checks.yaml/badge.svg?branch=main)
+[![codecov](https://codecov.io/gh/trifectatechfoundation/statime/branch/main/graph/badge.svg?token=WES1JIYUJH)](https://codecov.io/gh/trifectatechfoundation/statime)
 [![Crates.io](https://img.shields.io/crates/v/statime.svg)](https://crates.io/crates/statime)
-[![Docs](https://img.shields.io/badge/ntpd--rs-blue?label=docs)](https://docs.ntpd-rs.pendulum-project.org/)
+[![Docs](https://img.shields.io/badge/statime-blue?label=docs)](https://docs.ntpd-rs.pendulum-project.org/)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/8054/badge)](https://www.bestpractices.dev/projects/8054)
 
-# ntpd-rs
+# Statime (formerly ntpd-rs)
 
-ntpd-rs is a tool for synchronizing your computer's clock, implementing the NTP and NTS protocols. It is written in Rust, with a focus on security and stability. It includes both client and server support.
+*Statime is the new name of ntpd-rs, you can [read more about it in our blog](https://trifectatech.org/blog/new-name-for-ntpd-rs-statime/)*
+
+Statime is a tool for synchronizing your computer's clock, implementing the NTP, 
+NTS, and CSPTP protocols, as well as other sources of time. It is written in 
+Rust, with a focus on security and stability. It includes both client and server 
+support.
 
 If a feature you need is missing please let us know by opening an issue.
 
 ## Documentation
 
-Be sure to check out the [documentation website] as it includes guides on getting started, installation and migration, as well as a high-level overview of the code structure.
+Be sure to check out the [documentation website] as it includes guides on 
+getting started, installation and migration, as well as a high-level overview of 
+the code structure.
 
 ## Usage
 
-You can install the packages from the [releases page]. These packages configure ntpd-rs to synchronize your computers clock to servers from the [NTP pool]. After installation, check the status of the ntpd-rs daemon with
+You can install the packages from the [releases page]. These packages configure 
+Statime to synchronize your computers clock to servers from the [NTP pool]. 
+After installation, check the status of the Statime daemon with
 
 ```console
-$ sudo systemctl status ntpd-rs
+$ sudo systemctl status statime
 ```
 
-If ntpd-rs was not started automatically, you can do so now with
+If Statime was not started automatically, you can do so now with
 
 ```console
-$ sudo systemctl start ntpd-rs
+$ sudo systemctl start statime
 ```
 
 You should now be able to check the synchronization status with
@@ -53,9 +62,11 @@ ntpd-rs.pool.ntp.org:123/162.159.200.123:123 (4): +0.000111±0.000076(±0.004066
 
 Servers:
 ```
-The top part shows the overall quality of the time synchronization, and the time sources section shows which servers are used as well as offsets and uncertainties of those individual servers.
+The top part shows the overall quality of the time synchronization, and the time 
+sources section shows which servers are used as well as offsets and 
+uncertainties of those individual servers.
 
-For more details on how to install and use ntpd-rs, see our [documentation website].
+For more details on how to install and use Statime, see our [documentation website].
 
 ## Roadmap
 
@@ -79,21 +90,34 @@ After completion of the initial development, the project's ownership moved from
 Prossimo to Tweede golf in April 2023. See the [NTP announcement] for more
 information.
 
-Tweede golf is the long-term maintainer of ntpd-rs, that is now part of Tweede
-golf's [Project Pendulum]. Pendulum is building modern, open-source
-implementations of the Network Time Protocol (ntpd-rs) and the Precision Time Protocol (Statime).
+Tweede golf initially published this software as ntpd-rs under the Project 
+Pendulum banner, with the goal of building modern, open-source implementations 
+of the Network Time Protocol and the Precision Time Protocol.
 
-In July of 2023 the [Sovereign Tech Agency] invested in Pendulum, securing ntpd-rs development and maintenance in 2023, and maintenance and adoption work in 2024.
+In July of 2023 the [Sovereign Tech Agency] invested in Pendulum, securing 
+ntpd-rs development and maintenance in 2023, and maintenance and adoption work 
+in 2024.
 
 ### 2024
 
-In 2024, we completed the work for [Sovereign Tech Agency], which resulted in (among many other deliverables) a stable release for ntpd-rs. 
+In 2024, we completed the work for [Sovereign Tech Agency], which resulted in 
+(among many other deliverables) a stable release for ntpd-rs. 
 
 In June of 2024, ntpd-rs was deployed in the infrastructure of [Let's Encrypt].
 
 ![STF](https://tweedegolf.nl/images/logo-stf-blank.png)
 
-[releases page]: https://github.com/pendulum-project/ntpd-rs/releases
+### 2026
+
+Pendulum projects moved under the banner of Trifecta Tech Foundation, a 
+non-profit organization building open infrastructure software in the public
+interest.
+
+Work on version 2.0 of ntpd-rs started, integrating multiple protocols and
+improving the algorithm at the core of the software. With the software now
+supporting multiple protocols, it was renamed to Statime.
+
+[releases page]: https://github.com/trifectatechfoundation/statime/releases
 [NTP pool]: https://www.ntppool.org
 [documentation website]: https://docs.ntpd-rs.pendulum-project.org/
 [Prossimo]: https://www.memorysafety.org

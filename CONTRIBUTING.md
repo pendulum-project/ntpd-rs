@@ -26,7 +26,7 @@ new contributions!
 * If there is no existing issue, open a new one so we can discuss how to
   proceed.
 
-#### Do you have any questions about ntpd-rs?
+#### Do you have any questions about Statime?
 * See our [discussions] page instead and avoid the issue tracker
 
 ## Developing and building
@@ -37,7 +37,7 @@ used as a client. You may need root (or the correct Linux capabilities) to do
 those two things.
 
 ## Dependencies and MSRV
-As ntpd-rs is intended to be packaged for multiple operating systems, we try to
+As Statime is intended to be packaged for multiple operating systems, we try to
 be conservative in our minimum supported rust version (MSRV) and the versions of
 our dependencies. Only add a new dependency if absolutely necessary. Please
 refrain from using newer compiler features or using the latest crate features.
@@ -77,7 +77,7 @@ other files, but we have no strict requirements.
 
 ### Respect free software/open source licenses
 
-Since ntpd-rs is licensed very permissively (Apache 2.0 or MIT), for every
+Since Statime is licensed very permissively (Apache 2.0 or MIT), for every
 contribution you make, you have to ensure that it is either your original work, 
 or a derived work from software that falls under a free software/open source 
 license that allows its inclusion in our repository. In the latter case your
@@ -86,7 +86,7 @@ include it in our project.
 
 ### Make your code easy to review
 
-The ntpd-rs team has a limited amount of time to review contributions. You can 
+The Statime team has a limited amount of time to review contributions. You can 
 help us by structuring your pull request in atomic commits, using the commentary
 field to explain what you are doing, and making an effort yourself to pass our 
 CI checks. In short, you are the first reviewer of your contribution.
@@ -104,4 +104,4 @@ contribution is; secondly, you are less able to perform a 'first review' of any
 code you didn't write yourself.
 
 [security policy]: ./SECURITY.md
-[discussions]: https://github.com/pendulum-project/ntpd-rs/discussions
+[discussions]: https://github.com/trifectatechfoundation/statime/discussions

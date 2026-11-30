@@ -21,7 +21,7 @@ theme:
     - content.code.select
     - navigation.sections
 docs_dir: docs
-site_name: ntpd-rs documentation
+site_name: Statime documentation
 site_dir: target/docs/site
 site_url: 'https://docs.ntpd-rs.pendulum-project.org/'
 exclude_docs: |
