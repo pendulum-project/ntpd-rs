@@ -1,14 +1,14 @@
 <!-- ---
-title: STATIME.TOML(5) ntpd-rs 2.0.0-alpha.20261113 | ntpd-rs
+title: STATIME.TOML(5) Statime 2.0.0-alpha.20261113 | Statime
 --- -->
 
 # NAME
 
-`statime.toml` - configuration file for the ntpd-rs statime-daemon
+`statime.toml` - configuration file for statime-daemon
 
 # DESCRIPTION
 
-The configuration of the ntpd-rs daemon is controlled through a number of TOML
+The configuration of the Statime daemon is controlled through a number of TOML
 configuration files. The primary configuration file is loaded from
 `/etc/statime/statime.toml`, unless otherwise specified on the command line when
 starting the daemon. It can specify a folder containing further configuration
@@ -23,18 +23,18 @@ whilst numbers and boolean values like true/false are placed without any
 quotes. This document will provide example values for all settings. A full
 specification of the syntax of toml files can be found at [toml.io](https://toml.io).
 
-The ntpd-rs configuration is split up into several sections. Each of these
+The Statime configuration is split up into several sections. Each of these
 sections controls a separate aspect of the daemons operations. Most settings
 have defaults, which are shown in brackets as (**emphasized**). This document
 organizes all settings by section.
 
 # EXPERIMENTAL FEATURES
 
-The ntpd-rs daemon supports a number of features which are experimental. Such
+The Statime daemon supports a number of features which are experimental. Such
 features may change between versions in ways which are backwards incompatible.
 Settings related to such features will be marked in this documentation. Note
 that a configuration using such settings may not work with future versions
-of ntpd-rs.
+of Statime.
 
 # SPECIFICATION OF DURATIONS
 
@@ -134,7 +134,7 @@ server. The following source types are currently supported:
 
 `sock`
 :   A sock source connects to a GPSd socket to get timing data from GPS
-    receivers. Note that GPSd must be (re-)started after starting ntpd-rs for
+    receivers. Note that GPSd must be (re-)started after starting Statime for
     GPSd to connect to the socket.
 
 `pps`
@@ -151,7 +151,7 @@ server. The following source types are currently supported:
 A source has the following configuration options:
 
 `type` = *type*
-:   Specify one of the source types that ntpd-rs supports: `ntp`, `ntp-pool`,
+:   Specify one of the source types that Statime supports: `ntp`, `ntp-pool`,
     `sock`, `pps`, or `csptp`. Note that `csptp` sources are experimental.
 
 `nts` = *bool* (**false**)
@@ -473,7 +473,7 @@ supported:
 A source has the following configuration options:
 
 `type` = *server type*
-:   Specify one of the server types ntpd-rs supports. Must be one of `ntp`,
+:   Specify one of the server types Statime supports. Must be one of `ntp`,
     `ntske`, or `csptp`. Note that `csptp` servers are experimental and may
     change in backwards incompatible ways.
 
@@ -602,7 +602,7 @@ A source has the following configuration options:
 
 In NTS secured NTP traffic, the client communicates to the server which keys to
 use through a cookie which it received from the server at an earlier time. In
-ntpd-rs, these cookies contain encrypted versions of the NTS keys. The settings
+Statime, these cookies contain encrypted versions of the NTS keys. The settings
 here control the generation and storage of these keys when acting as an NTP
 secured NTS server or NTS key exchange server.
 

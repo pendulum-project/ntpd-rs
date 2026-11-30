@@ -13,7 +13,7 @@ fn main() {
     };
 
     // use environment variable for the git commit rev if set
-    let git_rev = std::env::var("NTPD_RS_GIT_REV").ok();
+    let git_rev = std::env::var("STATIME_GIT_REV").ok();
 
     // allow usage of the GITHUB_SHA environment variable during CI
     let git_rev = if let Some(gr) = git_rev {
@@ -38,7 +38,7 @@ fn main() {
     };
 
     // use environment variable for the git commit date if set
-    let git_date = std::env::var("NTPD_RS_GIT_DATE").ok();
+    let git_date = std::env::var("STATIME_GIT_DATE").ok();
 
     // determine the date of the git commit (if there is any)
     let git_date = if let Some(gd) = git_date {
@@ -65,11 +65,11 @@ fn main() {
     };
 
     println!(
-        "cargo:rustc-env=NTPD_RS_GIT_REV={}",
+        "cargo:rustc-env=STATIME_GIT_REV={}",
         git_rev.unwrap_or("-".to_owned())
     );
     println!(
-        "cargo:rustc-env=NTPD_RS_GIT_DATE={}",
+        "cargo:rustc-env=STATIME_GIT_DATE={}",
         git_date.unwrap_or("-".to_owned())
     );
     println!("cargo:rustc-rerun-if-changed=.git/HEAD");

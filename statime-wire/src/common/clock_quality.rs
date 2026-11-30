@@ -31,7 +31,7 @@ impl Default for ClockQuality {
             clock_accuracy: ClockAccuracy::default(),
             // See 7.6.3.3 for the description of the calculation procedure.
             // We estimate clock variance of desktop to be no worse than
-            // 2^-23 seconds^2, based on experience from ntpd-rs
+            // 2^-23 seconds^2, based on experience from Statime
             offset_scaled_log_variance: 0x8000 - (23 * 256),
         }
     }

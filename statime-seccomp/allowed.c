@@ -143,7 +143,7 @@
 	SCMP_SYS(getresgid32),
 	SCMP_SYS(clock_nanosleep),
 
-// These additions are not found in NTPsec but are necessary for ntpd-rs.
+// These additions are not found in NTPsec but are necessary for Statime.
 
 	SCMP_SYS(sigaltstack),
 	SCMP_SYS(epoll_create1),

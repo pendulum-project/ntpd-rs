@@ -1,10 +1,10 @@
 # Code structure
 
-This document gives a high-level overview of the structure of ntpd-rs.
+This document gives a high-level overview of the structure of Statime.
 
 ## Crates
 
-ntpd-rs is split into several crates with three goals in mind:
+Statime is split into several crates with three goals in mind:
 
  - Split the logic of protocol handling from the details around asynchronous
    network handling
@@ -13,9 +13,10 @@ ntpd-rs is split into several crates with three goals in mind:
  - Limit the scopes where we use unsafe code, ensuring that it is more
    straightforward to verify.
 
-The main `statime-ntp` and `statime` crates are set up such that neither contains any
-unsafe code. Unsafe code is limited to the (external) `timestamped-socket`, `clock-steering` and `pps-time` crates,
-which are purposefully kept small and only offer a safe API.
+The main `statime-ntp` and `statime` crates are set up such that neither 
+contains any unsafe code. Unsafe code is limited to the `timestamped-socket`, 
+`clock-steering` and `pps-time` crates, which are purposefully kept small and 
+only offer a safe API.
 
 ### statime-ntp
 
@@ -33,20 +34,21 @@ ensure that source and steering logic is regularly called.
 
 ### timestamped-socket
 
-The [`timestamped-socket` crate](https://github.com/pendulum-project/timestamped-socket) provides an async interface to the Linux kernel's
+The `timestamped-socket` provides an async interface to the Linux kernel's
 kernel-level network timestamping functionality. It wraps the system calls for
 configuring kernel-level timestamping and for retrieving the actual timestamps.
 Touching the network layer uses `libc` and is inherently unsafe.
 
 ### clock-steering
 
-The [`clock-steering` crate](https://github.com/pendulum-project/clock-steering) wraps the system calls needed for controlling the system
-clock. Touching the system clock uses `libc` and is inherently unsafe.
+The `clock-steering` crate wraps the system calls needed for controlling the 
+system clock. Touching the system clock uses `libc` and is inherently unsafe.
 
 ### pps-time
 
-The [`pps-time` crate](https://github.com/pendulum-project/pps-time) wraps the system calls needed to interact with a PPS device. To
-interact with PPS devices ioctl system calls are used, which uses `libc` and is inherently unsafe.
+The [`pps-time` crate](https://github.com/pendulum-project/pps-time) wraps the 
+system calls needed to interact with a PPS device. To interact with PPS devices 
+ioctl system calls are used, which uses `libc` and is inherently unsafe.
 
 ### statime
 

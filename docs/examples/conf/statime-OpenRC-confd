@@ -1,8 +1,8 @@
-# The configuration file path for the ntpd-daemon where settings for the
-# configuration of ntpd-rs are stored
+# The configuration file path for the daemon where settings for the
+# configuration of Statime are stored
 CONFIG="/etc/statime/statime.toml"
 
 # The unprivileged user and group to run as
 # do not change unless you know what you're doing
-USER=ntpd-rs
-GROUP=ntpd-rs
+USER=statime
+GROUP=statime

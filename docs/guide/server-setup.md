@@ -1,13 +1,13 @@
 # Setting up an NTP server
 
-By default, ntpd-rs only acts as an NTP client, and doesn't serve time on any
-network interface. To enable ntpd-rs as a server, the following can be added to
+By default, Statime only acts as an NTP client, and doesn't serve time on any
+network interface. To enable Statime as a server, the following can be added to
 the configuration:
 ```toml
 [[server]]
 listen = "0.0.0.0:123"
 ```
-This will cause ntpd-rs to listen on all network interfaces on UDP port 123 for
+This will cause Statime to listen on all network interfaces on UDP port 123 for
 NTP client requests. If you only want to listen on a specific network
 interface, change `0.0.0.0` to the IP address of that interface.
 
@@ -49,9 +49,9 @@ The deny list uses the same CIDR notion as the allow list, and can also be used
 to block subnets. Connections from IP addresses contained in the deny list will
 always be blocked, even if they also happen to be in the allow list.
 
-The allow and deny list configurations are both optional in ntpd-rs. By
+The allow and deny list configurations are both optional in Statime. By
 default, if a server is configured it will accept traffic from anywhere. When
-configuring both allow and deny lists, ntpd-rs will first check if a remote is
+configuring both allow and deny lists, Statime will first check if a remote is
 on the deny list. Only if this is not the case will the allow list be
 considered.
 
@@ -67,4 +67,3 @@ available as part of the [NTP pool](https://www.ntppool.org). Please note that
 this can have significant long-term impact in terms of NTP traffic to that
 particular IP address. Please read [the join instructions](https://www.ntppool.org/en/join.html)
 carefully before joining the pool.
-

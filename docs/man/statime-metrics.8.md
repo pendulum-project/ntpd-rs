@@ -1,10 +1,10 @@
 <!-- ---
-title: STATIME-METRICS(8) ntpd-rs 2.0.0-alpha.20261113 | ntpd-rs
+title: STATIME-METRICS(8) Statime 2.0.0-alpha.20261113 | Statime
 --- -->
 
 # NAME
 
-`statime-metrics` - Prometheus/OpenMetrics exporter for the ntpd-rs daemon
+`statime-metrics` - Prometheus/OpenMetrics exporter for the Statime daemon
 
 # SYNOPSIS
 
@@ -14,7 +14,7 @@ title: STATIME-METRICS(8) ntpd-rs 2.0.0-alpha.20261113 | ntpd-rs
 
 # DESCRIPTION
 
-Exports the status metrics from the ntpd-rs daemon as Prometheus/OpenMetrics
+Exports the status metrics from the Statime daemon as Prometheus/OpenMetrics
 via an HTTP socket.
 
 # OPTIONS

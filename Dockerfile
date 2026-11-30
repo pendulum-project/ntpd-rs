@@ -14,8 +14,8 @@ RUN apt update \
 WORKDIR /build
 COPY . /build
 
-ARG NTPDRS_BUILD_FEATURES=""
-ENV NTPDRS_BUILD_FEATURES="${NTPDRS_BUILD_FEATURES}"
+ARG STATIME_BUILD_FEATURES=""
+ENV STATIME_BUILD_FEATURES="${STATIME_BUILD_FEATURES}"
 
 # Run the build command.
 # Note that this mounts several cache directories to speed up subsequent builds.
@@ -24,7 +24,7 @@ ENV NTPDRS_BUILD_FEATURES="${NTPDRS_BUILD_FEATURES}"
 RUN --mount=type=cache,target=/usr/local/cargo/git/db \
     --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/build/target/ \
-    cargo build --locked --release --features="${NTPDRS_BUILD_FEATURES}" \
+    cargo build --locked --release --features="${STATIME_BUILD_FEATURES}" \
     && mkdir -p /build/artifacts \
     && cp target/release/statime-daemon /build/artifacts \
     && cp target/release/statime /build/artifacts \
@@ -45,7 +45,7 @@ COPY --from=builder /build/artifacts/statime /usr/local/bin/statime
 COPY --from=builder /build/artifacts/statime-exporter /usr/local/bin/statime-exporter
 
 # Setup a user and group for the runner
-ARG USER=ntpd-rs
+ARG USER=statime
 ENV USER=${USER}
 ARG UID=10001
 ENV UID=${UID}
