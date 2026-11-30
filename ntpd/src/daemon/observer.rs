@@ -91,6 +91,8 @@ pub struct ObservableSpawnerState {
 pub struct ObservableDrivenLink {
     pub link_id: LinkId,
     pub source_type: String,
+    pub offset: statime_base::Duration,
+    pub delay: Option<statime_base::Duration>,
 }
 
 #[instrument(level = tracing::Level::ERROR, skip_all, name = "Observer", fields(path = debug(config.observation_path.clone())))]
@@ -101,7 +103,10 @@ pub fn spawn<
     config: ObservabilityConfig,
     system: Arc<System<TimeController>>,
     clock: C,
-) -> JoinHandle<std::io::Result<()>> {
+) -> JoinHandle<std::io::Result<()>>
+where
+    Arc<System<TimeController>>: Send,
+{
     tokio::spawn(
         (async move {
             let result = observer(config, system, clock).await;
@@ -201,7 +206,7 @@ mod tests {
     use std::time::Duration;
 
     use ntp_proto::v5::BloomFilter;
-    use ntp_proto::{NtpSnapshot, PollIntervalLimits, Reach, ReferenceId};
+    use ntp_proto::{NtpSnapshot, Reach, ReferenceId};
     use statime_base::{LeapStatus, TimeSnapshot, Timestamp};
     use tokio::{io::AsyncReadExt, net::UnixStream};
 

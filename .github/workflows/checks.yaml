@@ -133,7 +133,7 @@ jobs:
         if: ${{matrix.runs_on == 'ubuntu-latest'}}
 
       - name: Install cargo-llvm-cov
-        uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2.90.3
+        uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
         with:
           tool: cargo-llvm-cov
 
@@ -197,7 +197,7 @@ jobs:
         run: rustup toolchain install "$NIGHTLY_RUST_VERSION" && rustup override set "$NIGHTLY_RUST_VERSION"
 
       - name: Install udeps
-        uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2.90.3
+        uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
         with:
           tool: cargo-udeps
 
@@ -228,23 +228,23 @@ jobs:
       - name: Install rust toolchain
         run: rustup toolchain install "$STABLE_RUST_VERSION" && rustup override set "$STABLE_RUST_VERSION"
 
-      - name: ./ntp.toml
-        run: cargo run --bin ntp-ctl -- -c ./ntp.toml validate
+      - name: ./statime.toml
+        run: cargo run --bin statime -- -c ./statime.toml validate
 
-      - name: ./ntp.server.toml
-        run: cargo run --bin ntp-ctl -- -c ./ntp.server.toml validate
+      - name: ./statime.server.toml
+        run: cargo run --bin statime -- -c ./statime.server.toml validate
 
       - name: ./ntp-proto/test-keys/unsafe.nts.client.toml
-        run: cargo run --bin ntp-ctl -- -c ./ntp-proto/test-keys/unsafe.nts.client.toml validate
+        run: cargo run --bin statime -- -c ./ntp-proto/test-keys/unsafe.nts.client.toml validate
 
       - name: ./ntp-proto/test-keys/unsafe.nts.server.toml
-        run: cargo run --bin ntp-ctl -- -c ./ntp-proto/test-keys/unsafe.nts.server.toml validate
+        run: cargo run --bin statime -- -c ./ntp-proto/test-keys/unsafe.nts.server.toml validate
 
       - name: ./config/ntp.demobilize.toml
-        run: cargo run --bin ntp-ctl -- -c ./config/ntp.demobilize.toml validate
+        run: cargo run --bin statime -- -c ./config/ntp.demobilize.toml validate
 
-      - name: ./pkg/common/ntp.toml.default
-        run: cargo run --bin ntp-ctl -- -c ./docs/examples/conf/ntp.toml.default validate
+      - name: ./pkg/common/statime.toml.default
+        run: cargo run --bin statime -- -c ./docs/examples/conf/statime.toml.default validate
 
   man-sync:
     name: Validate man pages
@@ -320,7 +320,7 @@ jobs:
         if: ${{matrix.runs_on == 'ubuntu-latest'}}
 
       - name: Install bindgen-cli
-        uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2.90.3
+        uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
         with:
           tool: bindgen-cli
         if: ${{matrix.runs_on == 'ubuntu-latest'}}
@@ -349,12 +349,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # v2.1.1
+      - uses: EmbarkStudios/cargo-deny-action@17aeb3c839e42274e2b8adf721c8c65edfdc74dd # v2.1.3
         with:
           arguments: --workspace --all-features
           command: check bans licenses sources
 
-      - uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # v2.1.1
+      - uses: EmbarkStudios/cargo-deny-action@17aeb3c839e42274e2b8adf721c8c65edfdc74dd # v2.1.3
         with:
           manifest-path: ./fuzz/Cargo.toml
           arguments: --all-features

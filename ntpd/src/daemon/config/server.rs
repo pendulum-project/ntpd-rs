@@ -58,6 +58,9 @@ pub(crate) struct NtskeServerConfig {
     pub(crate) ntp_server: Option<String>,
     #[config(rename = "accept-ntp-versions", default = vec![NtsNtpVersion::V4])]
     pub(crate) accept_ntp_versions: Vec<NtsNtpVersion>,
+    // Experimental
+    #[config(rename = "network-wait-period", default = Positive::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 1.0 }))]
+    pub(crate) network_wait_period: Positive<ConfigurableDuration>,
 }
 
 impl NtskeServerConfig {
@@ -66,9 +69,7 @@ impl NtskeServerConfig {
             certificate_chain_path: self.certificate_chain_path.clone(),
             private_key_path: self.private_key_path.clone(),
             accepted_pool_authentication_tokens: self.accepted_pool_authentication_tokens.clone(),
-            key_exchange_timeout: ConfigurableDuration::into_std_duration(
-                self.key_exchange_timeout,
-            ),
+            key_exchange_timeout: self.key_exchange_timeout.into(),
             concurrent_connections: self.concurrent_connections.into_inner(),
             longlived_connections: self.longlived_connections.map_or_else(
                 || self.concurrent_connections.into_inner() / 10,
@@ -83,6 +84,7 @@ impl NtskeServerConfig {
                 .into_iter()
                 .map(ntp_proto::NtpVersion::from)
                 .collect(),
+            network_wait_period: self.network_wait_period.into(),
         }
     }
 }
@@ -114,9 +116,7 @@ impl NtpServerConfig {
             denylist: self.denylist.clone().into(),
             allowlist: self.allowlist.clone().into(),
             rate_limiting_cache_size: self.rate_limiting_cache_size,
-            rate_limiting_cutoff: ConfigurableDuration::into_std_duration(
-                self.rate_limiting_cutoff,
-            ),
+            rate_limiting_cutoff: self.rate_limiting_cutoff.into(),
             require_nts: self.require_nts.into(),
             accept_ntp_versions: self
                 .accept_ntp_versions
@@ -124,7 +124,7 @@ impl NtpServerConfig {
                 .into_iter()
                 .map(ntp_proto::NtpVersion::from)
                 .collect(),
-            network_wait_period: ConfigurableDuration::into_std_duration(self.network_wait_period),
+            network_wait_period: self.network_wait_period.into(),
         }
     }
 }

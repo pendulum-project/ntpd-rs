@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 use std::{fmt::Display, path::Path};
 
-use ntp_proto::{ClockId, ObservableSourceState, PollInterval};
+use ntp_proto::{ClockId, ObservableSourceState};
 use statime_base::{Clock, Direction, Duration, LeapStatus, Link, Measurement, TAI};
 use tracing::debug;
 use tracing::{Instrument, Span, error, instrument};
@@ -294,6 +294,14 @@ mod tests {
         }
 
         fn desired_poll_interval(&self) -> Result<statime_base::Duration, Self::Error> {
+            Ok(Duration::ZERO)
+        }
+
+        fn estimated_delay(&self) -> Result<Option<Duration>, Self::Error> {
+            Ok(None)
+        }
+
+        fn measured_offset(&self) -> Result<Duration, Self::Error> {
             Ok(Duration::ZERO)
         }
 

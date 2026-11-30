@@ -79,7 +79,7 @@ pub struct CreationParameters<TimeController: StdController> {
     pub stype: SourceType,
     pub link_config: TimeController::LinkConfig,
     pub tracked_link_config: Option<TimeController::TrackedLinkConfig>,
-    pub creator: SourceCreator<TimeController::Link<Arc<TimeController>>>,
+    pub creator: SourceCreator<Arc<TimeController::Link<Arc<TimeController>>>>,
 }
 
 pub type SourceCreator<LinkController> = Box<
@@ -497,6 +497,14 @@ mod tests {
 
         fn desired_poll_interval(&self) -> Result<statime_base::Duration, Self::Error> {
             Ok(statime_base::Duration::from_seconds_nanos(16, 0))
+        }
+
+        fn estimated_delay(&self) -> Result<Option<statime_base::Duration>, Self::Error> {
+            Ok(None)
+        }
+
+        fn measured_offset(&self) -> Result<statime_base::Duration, Self::Error> {
+            Ok(statime_base::Duration::ZERO)
         }
 
         fn id(&self) -> statime_base::LinkId {

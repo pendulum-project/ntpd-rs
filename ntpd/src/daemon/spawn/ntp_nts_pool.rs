@@ -6,14 +6,12 @@ use std::sync::{Arc, Mutex};
 
 use ntp_proto::tls_utils::Certificate;
 use statime_algo::LinkConfig;
-use statime_base::{Link, LinkId, SourceType, StdController};
+use statime_base::{Link, LinkId, PollIntervalLimits, SourceType, StdController};
 use tokio::net::TcpStream;
 use tokio::sync::mpsc;
 use tracing::warn;
 
-use ntp_proto::{
-    KeyExchangeClient, NtsClientConfig, NtsError, PollIntervalLimits, ProtocolVersion, SourceConfig,
-};
+use ntp_proto::{KeyExchangeClient, NtsClientConfig, NtsError, ProtocolVersion, SourceConfig};
 
 use crate::daemon::dns::{KeResolutionResult, resolve_ke};
 use crate::daemon::ntp_source::SourceTask;
@@ -157,7 +155,7 @@ impl<TimeController: StdController> Spawner<TimeController> for NtpNtsPoolSpawne
 where
     TimeController::LinkConfig: From<statime_algo::LinkConfig>,
     TimeController::TrackedLinkConfig: From<statime_algo::TrackedLinkConfig>,
-    TimeController::Link<Arc<TimeController>>: Send + 'static,
+    TimeController::Link<Arc<TimeController>>: Send + Sync + 'static,
 {
     fn try_spawn(&mut self) -> super::TrySpawnFuture<TimeController> {
         let state = self.state.clone();
@@ -200,7 +198,9 @@ where
                                 .into(),
                             ),
                             creator: Box::new(
-                                move |controller: TimeController::Link<Arc<TimeController>>,
+                                move |controller: Arc<
+                                    TimeController::Link<Arc<TimeController>>,
+                                >,
                                       clock,
                                       managers| {
                                     let link_id = controller.id();

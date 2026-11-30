@@ -10,7 +10,7 @@ Installation instructions for your system can be found in the [installation guid
 
 The default configuration for ntpd-rs  sets it up to synchronize with four servers chosen from [the NTP pool](https://www.ntppool.org). We can check its synchronization status using:
 ```sh
-ntp-ctl status
+statime status
 ```
 
 If everything is installed and working correctly this will display information looking like:
@@ -46,7 +46,7 @@ The final section is empty, but if we were running a server, it would show stati
 
 ## Configuring a custom time source
 
-The sources ntpd-rs uses to get the current time can be configured in the `/etc/ntpd-rs/ntp.toml` configuration file. Suppose that, in addition to the sources from the NTP pool, we also always want to use two sources from the [time.nl](https://time.nl) pool. To do this, we add the following lines to the configuration file:
+The sources ntpd-rs uses to get the current time can be configured in the `/etc/ntpd-rs/statime.toml` configuration file. Suppose that, in addition to the sources from the NTP pool, we also always want to use two sources from the [time.nl](https://time.nl) pool. To do this, we add the following lines to the configuration file:
 ```toml
 [[source]]
 mode = "pool"

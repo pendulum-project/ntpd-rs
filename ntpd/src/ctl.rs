@@ -4,19 +4,20 @@ use std::{
 };
 
 use crate::{
-    daemon::{Config, ObservableState, config::CliArg},
+    daemon::{Config, ObservableState, config::CliArg, tracing::LogLevel},
     force_sync,
 };
 use tokio::runtime::Builder;
+use tracing_subscriber::util::SubscriberInitExt;
 
 const USAGE_MSG: &str = "\
-usage: ntp-ctl validate [-c PATH]
-       ntp-ctl status [-f FORMAT] [-c PATH]
-       ntp-ctl list [-c PATH]
-       ntp-ctl force-sync [-c PATH]
-       ntp-ctl -h | ntp-ctl -v";
+usage: statime validate [-c PATH]
+       statime status [-f FORMAT] [-c PATH]
+       statime list [-c PATH]
+       statime force-sync [-c PATH]
+       statime -h | statime -v";
 
-const DESCRIPTOR: &str = "ntp-ctl - ntp-daemon monitoring";
+const DESCRIPTOR: &str = "statime - statime-daemon monitoring";
 
 const HELP_MSG: &str = "Options:
   -f, --format=FORMAT                  which format to use for printing statistics [plain, prometheus]
@@ -158,15 +159,11 @@ impl NtpCtlOptions {
 }
 
 fn validate(config: Option<&Path>) -> ExitCode {
-    // FIXME: Reenable once the config is less in flux
-    let _ = config;
-    ExitCode::SUCCESS
-    /*
     // Late completion not needed, so ignore result.
     crate::daemon::tracing::tracing_init(LogLevel::Info, None, true)
         .0
         .init();
-    match Config::from_args(config.as_ref(), vec![], vec![]) {
+    match Config::from_args(config.as_ref(), false, vec![], vec![]) {
         Ok(config) => {
             if config.check() {
                 eprintln!("Config looks good");
@@ -180,7 +177,6 @@ fn validate(config: Option<&Path>) -> ExitCode {
             ExitCode::FAILURE
         }
     }
-    */
 }
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -197,7 +193,7 @@ pub fn main() -> std::io::Result<ExitCode> {
             Ok(ExitCode::SUCCESS)
         }
         NtpCtlAction::Version => {
-            eprintln!("ntp-ctl {VERSION}");
+            eprintln!("statime {VERSION}");
             Ok(ExitCode::SUCCESS)
         }
         NtpCtlAction::Validate => Ok(validate(options.config.as_deref())),
@@ -326,7 +322,7 @@ fn print_state_plain(output: &ObservableState) {
 
         println!(
             "\tPoll interval:\t\t{:.0}s",
-            source.poll_interval.as_duration().to_seconds(),
+            source.poll_interval.as_duration().as_seconds(),
         );
         println!("\tMissing polls:\t\t{}", source.unanswered_polls,);
         /*println!(
@@ -520,11 +516,11 @@ mod tests {
         Ok(())
     }
 
-    const BINARY: &str = "/usr/bin/ntp-ctl";
+    const BINARY: &str = "/usr/bin/statime";
 
     #[test]
     fn cli_config() {
-        let config_str = "/foo/bar/ntp.toml";
+        let config_str = "/foo/bar/statime.toml";
         let config = Path::new(config_str);
         let arguments = &[BINARY, "-c", config_str];
 

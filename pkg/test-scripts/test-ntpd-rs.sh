@@ -12,9 +12,9 @@ case $1 in
       # Ensure daemon and ctl client are present
       # and configuration validates.
       echo -e "\nNTPD-RS HELP OUTPUT:"
-      /usr/bin/ntp-daemon --help
-      /usr/bin/ntp-metrics-exporter --help
-      /usr/bin/ntp-ctl validate
+      /usr/bin/statime-daemon --help
+      /usr/bin/statime-metrics --help
+      /usr/bin/statime validate
 
       # # Ensure that the systemd service is running
       # systemctl is-active ntpd-rs.service --quiet

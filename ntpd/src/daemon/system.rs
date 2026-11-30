@@ -70,7 +70,7 @@ impl Default for ServerId {
 
 struct SystemState<TimeController: StdController> {
     waker: Option<Waker>,
-    driven_links: HashMap<LinkId, LinkData>,
+    driven_links: HashMap<LinkId, LinkData<TimeController::Link<Arc<TimeController>>>>,
     spawners: HashMap<SpawnerId, SpawnerData<TimeController>>,
     servers: HashMap<ServerId, JoinHandle<()>>,
 }
@@ -86,10 +86,11 @@ impl<TimeController: StdController> Default for SystemState<TimeController> {
     }
 }
 
-struct LinkData {
+struct LinkData<Link> {
     spawner: SpawnerId,
     stype: SourceType,
     task: JoinHandle<LinkTerminationReason>,
+    link: Arc<Link>,
 }
 
 enum SpawnState<TimeController: StdController> {
@@ -118,7 +119,6 @@ impl<TimeController: StdController> SpawnerData<TimeController> {
                 SpawnState::TryingSpawn(pin) => match pin.as_mut().poll(cx) {
                     std::task::Poll::Ready(Ok(parameters)) => {
                         self.last_spawn = tokio::time::Instant::now();
-                        self.current_timeout = config.minimum_retry_timeout;
                         // Restart via trivial timeout.
                         self.spawn_state = SpawnState::Timeout(Box::pin(tokio::time::sleep(
                             std::time::Duration::ZERO,
@@ -349,18 +349,34 @@ impl<TimeController: StdController + Sync + Send> System<TimeController> {
                             )
                         };
                         let link = match link {
-                            Ok(link) => link,
-                            Err(error) => todo!(),
+                            Ok(link) => Arc::new(link),
+                            Err(error) => {
+                                tracing::error!(
+                                    "Could not create link for source requested by spawner: {error:?}"
+                                );
+                                let sleep = tokio::time::sleep(spawner.current_timeout);
+                                spawner.current_timeout = (2 * spawner.current_timeout).clamp(
+                                    self.config.minimum_retry_timeout,
+                                    self.config.maximum_retry_timeout,
+                                );
+                                spawner.spawn_state = SpawnState::Timeout(Box::pin(sleep));
+                                continue 'restart_polling;
+                            }
                         };
                         let link_id = link.id();
-                        let driven_link =
-                            (parameters.creator)(link, self.system_clock.clone(), &self.managers);
+                        let driven_link = (parameters.creator)(
+                            link.clone(),
+                            self.system_clock.clone(),
+                            &self.managers,
+                        );
+                        spawner.current_timeout = self.config.minimum_retry_timeout;
                         state.driven_links.insert(
                             link_id,
                             LinkData {
                                 spawner: spawner_id,
                                 stype: parameters.stype,
                                 task: driven_link,
+                                link,
                             },
                         );
 
@@ -470,6 +486,11 @@ impl<TimeController: StdController + Sync + Send> System<TimeController> {
                             Some(ObservableDrivenLink {
                                 link_id: *link_id,
                                 source_type: driven_link.stype.to_string(),
+                                offset: driven_link
+                                    .link
+                                    .measured_offset()
+                                    .unwrap_or(statime_base::Duration::ZERO),
+                                delay: driven_link.link.estimated_delay().unwrap_or(None),
                             })
                         } else {
                             None

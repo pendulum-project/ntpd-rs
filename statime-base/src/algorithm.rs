@@ -156,6 +156,19 @@ pub trait Link {
     /// May fail when the link is not external
     fn importance(&self) -> Result<Option<f64>, Self::Error>;
 
+    /// Estimate of the network delay to the remote source, if available.
+    ///
+    /// # Errors
+    /// May fail only when something is bugged in the library.
+    fn estimated_delay(&self) -> Result<Option<Duration>, Self::Error>;
+
+    /// Average offset to this source over the past few measurements. It is up to the
+    /// specific algorithm implementation over how many measurements this averages.
+    ///
+    /// # Errors
+    /// May fail when the link is not external
+    fn measured_offset(&self) -> Result<Duration, Self::Error>;
+
     /// Returns the poll rate needed to get the desired accuracy from this link.
     ///
     /// # Errors
@@ -164,6 +177,144 @@ pub trait Link {
 
     /// Identifier of this link
     fn id(&self) -> LinkId;
+}
+
+#[cfg(feature = "std")]
+impl<T: Link> Link for std::boxed::Box<T> {
+    type Error = T::Error;
+
+    fn measurement(
+        &self,
+        measurement: Measurement,
+        direction: Direction,
+    ) -> Result<(), Self::Error> {
+        (**self).measurement(measurement, direction)
+    }
+
+    fn external_data_update(
+        &self,
+        root_delay: Duration,
+        leap_status: Option<LeapStatus>,
+        usable: bool,
+    ) -> Result<(), Self::Error> {
+        (**self).external_data_update(root_delay, leap_status, usable)
+    }
+
+    fn active(&self) -> Result<bool, Self::Error> {
+        (**self).active()
+    }
+
+    fn importance(&self) -> Result<Option<f64>, Self::Error> {
+        (**self).importance()
+    }
+
+    fn estimated_delay(&self) -> Result<Option<Duration>, Self::Error> {
+        (**self).estimated_delay()
+    }
+
+    fn measured_offset(&self) -> Result<Duration, Self::Error> {
+        (**self).measured_offset()
+    }
+
+    fn desired_poll_interval(&self) -> Result<Duration, Self::Error> {
+        (**self).desired_poll_interval()
+    }
+
+    fn id(&self) -> LinkId {
+        (**self).id()
+    }
+}
+
+#[cfg(feature = "std")]
+impl<T: Link> Link for std::rc::Rc<T> {
+    type Error = T::Error;
+
+    fn measurement(
+        &self,
+        measurement: Measurement,
+        direction: Direction,
+    ) -> Result<(), Self::Error> {
+        (**self).measurement(measurement, direction)
+    }
+
+    fn external_data_update(
+        &self,
+        root_delay: Duration,
+        leap_status: Option<LeapStatus>,
+        usable: bool,
+    ) -> Result<(), Self::Error> {
+        (**self).external_data_update(root_delay, leap_status, usable)
+    }
+
+    fn active(&self) -> Result<bool, Self::Error> {
+        (**self).active()
+    }
+
+    fn importance(&self) -> Result<Option<f64>, Self::Error> {
+        (**self).importance()
+    }
+
+    fn estimated_delay(&self) -> Result<Option<Duration>, Self::Error> {
+        (**self).estimated_delay()
+    }
+
+    fn measured_offset(&self) -> Result<Duration, Self::Error> {
+        (**self).measured_offset()
+    }
+
+    fn desired_poll_interval(&self) -> Result<Duration, Self::Error> {
+        (**self).desired_poll_interval()
+    }
+
+    fn id(&self) -> LinkId {
+        (**self).id()
+    }
+}
+
+#[cfg(feature = "std")]
+impl<T: Link> Link for std::sync::Arc<T> {
+    type Error = T::Error;
+
+    fn measurement(
+        &self,
+        measurement: Measurement,
+        direction: Direction,
+    ) -> Result<(), Self::Error> {
+        (**self).measurement(measurement, direction)
+    }
+
+    fn external_data_update(
+        &self,
+        root_delay: Duration,
+        leap_status: Option<LeapStatus>,
+        usable: bool,
+    ) -> Result<(), Self::Error> {
+        (**self).external_data_update(root_delay, leap_status, usable)
+    }
+
+    fn active(&self) -> Result<bool, Self::Error> {
+        (**self).active()
+    }
+
+    fn importance(&self) -> Result<Option<f64>, Self::Error> {
+        (**self).importance()
+    }
+
+    fn estimated_delay(&self) -> Result<Option<Duration>, Self::Error> {
+        (**self).estimated_delay()
+    }
+
+    fn measured_offset(&self) -> Result<Duration, Self::Error> {
+        (**self).measured_offset()
+    }
+
+    fn desired_poll_interval(&self) -> Result<Duration, Self::Error> {
+        (**self).desired_poll_interval()
+    }
+
+    fn id(&self) -> LinkId {
+        (**self).id()
+    }
 }
 
 /// A measurement done on a link.

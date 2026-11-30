@@ -12,8 +12,8 @@ pub use server::*;
 pub use source::*;
 use statime_algo::LinkConfig;
 use statime_config::{
-    ConfigError, ConfigPath, Configurable, ConfigurableAtomic, InfiniteOr, NonNegative,
-    PartialValue, Positive, RootConfig, SystemConfigSetting,
+    ConfigError, ConfigPath, Configurable, ConfigurableAtomic, ConfigurableDuration, InfiniteOr,
+    NonNegative, PartialValue, Positive, RootConfig, SystemConfigSetting, Unit,
 };
 #[cfg(target_os = "linux")]
 use statime_wire::{ClockAccuracy, ClockIdentity, ClockQuality};
@@ -109,7 +109,7 @@ pub struct SystemClockConfig {
     #[config(rename = "startup-jump-warning-threshold", default = PotentiallyAsymetricThreshold::Symmetric(InfiniteOr::Finite(NonNegative::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 0.0 }))))]
     pub startup_jump_warning_threshold: PotentiallyAsymetricThreshold,
     /// Threshold for a step at startup to trigger an abort.
-    #[config(rename = "startump-jump-abort-threshold", default = PotentiallyAsymetricThreshold::Asymmetric { forward: InfiniteOr::Infinite, backward: InfiniteOr::Finite(NonNegative::unchecked_new(ConfigurableDuration { unit: Unit::Day, duration: 1.0 }))})]
+    #[config(rename = "startup-jump-abort-threshold", default = PotentiallyAsymetricThreshold::Asymmetric { forward: InfiniteOr::Infinite, backward: InfiniteOr::Finite(NonNegative::unchecked_new(ConfigurableDuration { unit: Unit::Day, duration: 1.0 }))})]
     pub startup_jump_abort_threshold: PotentiallyAsymetricThreshold,
     /// Threshold for a single step during normal operation to trigger a warning.
     #[config(rename = "single-jump-warning-threshold", default = PotentiallyAsymetricThreshold::Symmetric(InfiniteOr::Finite(NonNegative::unchecked_new(ConfigurableDuration { unit: Unit::Second, duration: 0.0 }))))]
@@ -392,7 +392,7 @@ impl Config {
         }
 
         // for the global file we also ignore it when there are permission errors, or if it does not exist.
-        let global_path = Path::new("/etc/ntpd-rs/ntp.toml");
+        let global_path = Path::new("/etc/ntpd-rs/statime.toml");
         match Config::load(global_path) {
             Err(ConfigError::CouldNotRead { path, cause })
                 if path == global_path
@@ -441,9 +441,8 @@ impl Config {
             match source {
                 SourceConfig::NtpServer(_) => count += 1,
                 SourceConfig::NtpNtsServer(_) => count += 1,
-                // FIXME: Do actual count when the configs are in place.
-                SourceConfig::NtpPool(_) => count += 1,
-                SourceConfig::NtpNtsPool(_) => count += 1,
+                SourceConfig::NtpPool(source_config) => count += source_config.count,
+                SourceConfig::NtpNtsPool(source_config) => count += source_config.count,
                 SourceConfig::Sock(_) => count += 1,
                 #[cfg(feature = "pps")]
                 SourceConfig::Pps(_) => {} // PPS sources don't count
@@ -467,11 +466,82 @@ impl Config {
             info!("No sources configured. Daemon will not change system time.");
         }
 
-        // FIXME: Reintroduce check on minimum agreeing sources
+        if !self.sources.is_empty()
+            && self
+                .filter
+                .minimum_agreeing_sources
+                .is_some_and(|min_agreeing| min_agreeing.into_inner() > self.count_sources())
+        {
+            warn!(
+                "Fewer sources configured than are required to agree on the current time. Daemon will not change system time."
+            );
+            ok = false;
+        }
 
-        // FIXME: Reintroduce check on NTPv5 being draft once fields are available.
+        if self.sources.iter().any(|config| match config {
+            SourceConfig::NtpServer(config) => config.ntp_version == RequestedNtpVersion::V5,
+            SourceConfig::NtpPool(config) => config.ntp_version == RequestedNtpVersion::V5,
+            SourceConfig::NtpNtsServer(config) => config.ntp_version == RequestedNtpVersion::V5,
+            SourceConfig::NtpNtsPool(config) => config.ntp_version == RequestedNtpVersion::V5,
+            SourceConfig::Sock(_) => false,
+            #[cfg(feature = "pps")]
+            SourceConfig::Pps(_) => false,
+            #[cfg(target_os = "linux")]
+            SourceConfig::Csptp(_) => false,
+        }) {
+            warn!(
+                "Forcing a source into NTPv5, which is still a draft. There is no guarantee that the server will remain compatible with this or future versions of ntpd-rs."
+            );
+            ok = false;
+        }
 
-        // FIXME: Reintroduce check on NTS configuration once fields are available.
+        for ke_server in self.servers.iter().filter_map(|server| {
+            if let ServerConfig::Ntske(config) = server
+                && config.ntp_server.is_none()
+            {
+                Some(config)
+            } else {
+                None
+            }
+        }) {
+            if ke_server.accept_ntp_versions.contains(&NtsNtpVersion::V4)
+                && !self.servers.iter().any(|server| {
+                    if let ServerConfig::Ntp(config) = server {
+                        config.listen.port() == ke_server.ntp_port.unwrap_or(123)
+                            && config
+                                .accept_ntp_versions
+                                .contains(&primitives::NtpVersion::V4)
+                    } else {
+                        false
+                    }
+                })
+            {
+                warn!(
+                    "Configured NTS for NTPv4 on port {}, but have no server listening on that port for NTPv4 traffic. If this is for an external ntp server, consider configuring a value for `ntp-server`.",
+                    ke_server.ntp_port.unwrap_or(123)
+                );
+                ok = false;
+            }
+
+            if ke_server.accept_ntp_versions.contains(&NtsNtpVersion::V5)
+                && !self.servers.iter().any(|server| {
+                    if let ServerConfig::Ntp(config) = server {
+                        config.listen.port() == ke_server.ntp_port.unwrap_or(123)
+                            && config
+                                .accept_ntp_versions
+                                .contains(&primitives::NtpVersion::V5)
+                    } else {
+                        false
+                    }
+                })
+            {
+                warn!(
+                    "Configured NTS for NTPv5 on port {}, but have no server listening on that port for NTPv5 traffic. If this is for an external ntp server, consider configuring a value for `ntp-server`.",
+                    ke_server.ntp_port.unwrap_or(123)
+                );
+                ok = false;
+            }
+        }
 
         ok
     }
@@ -498,9 +568,7 @@ impl Config {
     pub(crate) fn generate_keyset_config(&self) -> KeysetConfig {
         KeysetConfig {
             stale_key_count: self.nts_cookie_keys.old_key_count.into_inner(),
-            key_rotation_interval: ConfigurableDuration::into_std_duration(
-                self.nts_cookie_keys.key_rotation_interval,
-            ),
+            key_rotation_interval: self.nts_cookie_keys.key_rotation_interval.into(),
             key_storage_path: self.nts_cookie_keys.storage_path.clone(),
         }
     }

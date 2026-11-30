@@ -1,7 +1,6 @@
 pub mod exporter;
 
-use ntp_proto::PollIntervalLimits;
-use statime_base::{Duration, LeapStatus};
+use statime_base::{Duration, LeapStatus, PollIntervalLimits};
 
 use crate::daemon::ObservableState;
 
@@ -174,7 +173,7 @@ pub fn format_state(w: &mut impl std::fmt::Write, state: &ObservableState) -> st
                 .min()
                 .unwrap_or(PollIntervalLimits::default().min)
                 .as_duration()
-                .to_seconds(),
+                .as_seconds(),
         ),
     )?;
 
@@ -255,7 +254,7 @@ pub fn format_state(w: &mut impl std::fmt::Write, state: &ObservableState) -> st
         "Time between polls of the source",
         &MetricType::Gauge,
         Some(Unit::Seconds),
-        collect_sources!(state, |p| p.poll_interval.as_duration().to_seconds()),
+        collect_sources!(state, |p| p.poll_interval.as_duration().as_seconds()),
     )?;
 
     format_metric(

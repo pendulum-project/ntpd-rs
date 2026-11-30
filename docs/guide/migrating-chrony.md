@@ -4,9 +4,9 @@ Both chrony and ntpd-rs can serve a similar role on Unix systems. This guide aim
 
 Before we start with the specifics on how to convert individual directives, first a few notes. In contrast with the chrony configuration format, which acts like a list of commands to the client, the ntpd-rs configuration is a [TOML](https://toml.io/) file. In particular, this means configuration is done by giving values for properties. As such, fields cannot be repeated unless they are part of a list, such as with the `[[source]]` sections and `[[server]]` sections. Comments can be added by starting them with a `#`. The remainder of the line is then ignored.
 
-Please note that for some of the settings below, ntpd-rs and chrony use different defaults. When converting a configuration, please pay particular attention to `minsources`/`minimum-agreeing-sources`, `maxstep` and the corresponding `-panic-thresholds`, and any settings for NTS server functionality. Validation of the resulting ntpd-rs configuration can be done with `ntp-ctl validate -c <path>`, which should at least catch the most egregious errors.
+Please note that for some of the settings below, ntpd-rs and chrony use different defaults. When converting a configuration, please pay particular attention to `minsources`/`minimum-agreeing-sources`, `maxstep` and the corresponding `-panic-thresholds`, and any settings for NTS server functionality. Validation of the resulting ntpd-rs configuration can be done with `statime validate -c <path>`, which should at least catch the most egregious errors.
 
-This guide does not go into detail on all of chrony's configuration directives, but rather focusses on those most important for successful migration. If a directive is not mentioned here, there may still be ntpd-rs options in the [configuration reference](../man/ntp.toml.5.md) that achieve the desired effect. Note that not all functionality of chrony is currently supported, a short overview of major differences is given [at the end of this document](#non-supported-features)
+This guide does not go into detail on all of chrony's configuration directives, but rather focusses on those most important for successful migration. If a directive is not mentioned here, there may still be ntpd-rs options in the [configuration reference](../man/statime.toml.5.md) that achieve the desired effect. Note that not all functionality of chrony is currently supported, a short overview of major differences is given [at the end of this document](#non-supported-features)
 
 ## Time sources
 
@@ -42,6 +42,11 @@ initial-poll-interval = <desired initial poll interval>
 There is no support for bursting in ntpd-rs yet. When any bursting directive (`burst` or `iburst`) is present, these usually can be ignored, although if custom poll limits are in place, these may need to be rethought.
 
 For NTS, if a custom certificate set is configured for a source via the `certset` directive, these can be provided via the ntpd-rs `certificate_authority` option. This expects a path to a file containing all the accepted root certificates for the source accepted in addition to the system certificates.
+
+ntpd-rs has no equivalent of chrony's `nocerttimecheck` directive. Certificates presented by NTS key exchange servers are always checked against the current system time, including their activation and expiration times. On systems without a (working) real time clock, the system time at boot may lie outside the validity period of the server certificates, in which case NTS sources cannot be used until the clock has been set by other means. Possible approaches for such systems are:
+
+- Restore an approximate time early during boot, for example with `fake-hwclock` or the clock file mechanism of `systemd-timesyncd`, so that the clock is at least as recent as the last shutdown.
+- Configure additional non-NTS sources that allow the clock to be set initially. Note that this reintroduces the risk of unauthenticated time sources that NTS is meant to protect against, so take this into account when choosing `minimum-agreeing-sources` and the panic thresholds.
 
 ### Pool directives
 
@@ -88,7 +93,7 @@ startup-step-panic-threshold = { forward="inf", backward = 86400 }
 accumulated-step-panic-threshold = "inf"
 ```
 
-Chrony and ntpd-rs use different algorithms for synchronizing the time. This means that options for tuning filtering of the time differ significantly, and we cannot offer precise guidance on how to translate the chrony parameters to values for ntpd-rs. When migrating a configuration that tunes chrony's algorithm, one should take the intent of the tuning and use that as guidance when choosing which [time synchronization options](../man/ntp.toml.5.md#synchronization) to change.
+Chrony and ntpd-rs use different algorithms for synchronizing the time. This means that options for tuning filtering of the time differ significantly, and we cannot offer precise guidance on how to translate the chrony parameters to values for ntpd-rs. When migrating a configuration that tunes chrony's algorithm, one should take the intent of the tuning and use that as guidance when choosing which [time synchronization options](../man/statime.toml.5.md#synchronization) to change.
 
 When tuning the synchronization algorithm, it is important to note a major philosophical difference between chrony and ntpd-rs. For chrony, the majority of the algorithm tuning parameters are set on an individual time source. Within ntpd-rs, all control of the filtering is done via global parameters. Although we do not expect this to be the case, should there be specific parameters you would wish to configure on a per-source basis, please let us know so we can consider this for future releases.
 
@@ -162,5 +167,6 @@ Not all functionality in chrony currently has an equivalent in ntpd-rs. In parti
 - Support for NTP MAC authentication.
 - Marking subsets of sources as more trusted than others.
 - Acting as a source of leap second data.
+- Skipping certificate time checks for NTS (chrony's `nocerttimecheck`), see [Server directives](#server-directives).
 
 If any of these features are critical for your use case, ntpd-rs might not be an option for you yet. Please let us know if you miss these features or want to sponsor any of them, as this helps us prioritise our work.

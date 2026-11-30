@@ -9,12 +9,11 @@ use crate::{
         v5::server_reference_id::{BloomFilter, RemoteBloomFilter},
     },
     system::NtpSourceInfo,
-    time_types::PollInterval,
     v5::ServerId,
 };
 use rand::{Rng, thread_rng};
 use serde::{Deserialize, Serialize};
-use statime_base::{Direction, Link, LinkId, Measurement, TAI, Timestamp};
+use statime_base::{Direction, Link, LinkId, Measurement, PollInterval, TAI, Timestamp};
 use std::{
     collections::HashMap,
     fmt::Debug,
@@ -253,7 +252,7 @@ pub fn source_snapshot() -> NtpSourceSnapshot {
         reference_id: ReferenceId::from_int(0),
 
         reach,
-        poll_interval: crate::time_types::PollIntervalLimits::default().min,
+        poll_interval: statime_base::PollIntervalLimits::default().min,
         protocol_version: ProtocolVersion::v4_upgrading_to_v5_with_default_tries(),
         bloom_filter: None,
     }
@@ -416,11 +415,10 @@ impl<Controller: Link> NtpSource<Controller> {
         self.controller
             .desired_poll_interval()
             .map_or(self.source_config.poll_interval_limits.min, |v| {
-                PollInterval::from_byte((v.as_seconds().log2().floor() as i8).cast_unsigned())
-                    .clamp(
-                        self.source_config.poll_interval_limits.min,
-                        self.source_config.poll_interval_limits.max,
-                    )
+                PollInterval::from_log(v.as_seconds().log2().floor() as i8).clamp(
+                    self.source_config.poll_interval_limits.min,
+                    self.source_config.poll_interval_limits.max,
+                )
             })
             .max(self.remote_min_poll_interval)
     }
@@ -760,8 +758,8 @@ impl<Controller: Link> NtpSource<Controller> {
         NtpSource {
             nts: None,
 
-            last_poll_interval: PollInterval::default(),
-            remote_min_poll_interval: PollInterval::default(),
+            last_poll_interval: PollInterval::from_log(4),
+            remote_min_poll_interval: PollInterval::from_log(4),
 
             current_request_identifier: None,
 
@@ -800,13 +798,13 @@ impl<Controller: Link> NtpSource<Controller> {
     reason = "Long tests are not really a big problem"
 )]
 mod test {
-    use statime_base::{Clock, ClockError};
+    use statime_base::{Clock, ClockError, PollIntervalLimits};
 
     use crate::{
         NtpSnapshot,
         packet::{AesSivCmac256, NoCipher},
         system::NtpServerInfo,
-        time_types::{NtpTimestamp, PollIntervalLimits},
+        time_types::NtpTimestamp,
     };
 
     use super::*;
@@ -901,6 +899,14 @@ mod test {
 
         fn desired_poll_interval(&self) -> Result<statime_base::Duration, Self::Error> {
             Ok(statime_base::Duration::from_seconds_nanos(16, 0))
+        }
+
+        fn estimated_delay(&self) -> Result<Option<statime_base::Duration>, Self::Error> {
+            Ok(None)
+        }
+
+        fn measured_offset(&self) -> Result<statime_base::Duration, Self::Error> {
+            Ok(statime_base::Duration::ZERO)
         }
 
         fn id(&self) -> LinkId {
@@ -1004,24 +1010,32 @@ mod test {
                 Ok(self.0)
             }
 
+            fn estimated_delay(&self) -> Result<Option<statime_base::Duration>, Self::Error> {
+                Ok(None)
+            }
+
+            fn measured_offset(&self) -> Result<statime_base::Duration, Self::Error> {
+                Ok(statime_base::Duration::ZERO)
+            }
+
             fn id(&self) -> LinkId {
                 unimplemented!()
             }
         }
 
         let mut source = NtpSource::test_ntp_source(PollIntervalController(
-            PollIntervalLimits::default().min.as_duration().into(),
+            PollIntervalLimits::default().min.as_duration(),
         ));
 
         assert!(source.current_poll_interval() >= source.remote_min_poll_interval);
         assert!(source.current_poll_interval() >= PollIntervalLimits::default().min);
 
-        source.controller.0 = PollIntervalLimits::default().max.as_duration().into();
+        source.controller.0 = PollIntervalLimits::default().max.as_duration();
 
         assert!(source.current_poll_interval() >= source.remote_min_poll_interval);
         assert!(source.current_poll_interval() >= PollIntervalLimits::default().max);
 
-        source.controller.0 = PollIntervalLimits::default().min.as_duration().into();
+        source.controller.0 = PollIntervalLimits::default().min.as_duration();
         source.remote_min_poll_interval = PollIntervalLimits::default().max;
 
         assert!(source.current_poll_interval() >= source.remote_min_poll_interval);
