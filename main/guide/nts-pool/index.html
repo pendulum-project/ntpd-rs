@@ -770,14 +770,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../man/ntp-daemon.8/" class="md-nav__link">
+      <a href="../../man/statime-daemon.8/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    ntp-daemon(8)
+    statime-daemon(8)
   
 
     
@@ -798,14 +798,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../man/ntp.toml.5/" class="md-nav__link">
+      <a href="../../man/statime.toml.5/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    ntp.toml(5)
+    statime.toml(5)
   
 
     
@@ -826,14 +826,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../man/ntp-ctl.8/" class="md-nav__link">
+      <a href="../../man/statime.8/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    ntp-ctl(8)
+    statime(8)
   
 
     
@@ -854,14 +854,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../man/ntp-metrics-exporter.8/" class="md-nav__link">
+      <a href="../../man/statime-metrics.8/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    ntp-metrics-exporter(8)
+    statime-metrics(8)
   
 
     
@@ -1188,7 +1188,7 @@ the server on the <code>Time sources</code> page after logging in. The pool will
 an authentication key the pool will use to authenticate itself to your <abbr title="Network Time Security">NTS</abbr>
 server. This key will need to be added to the ntpd-rs configuration to allow
 the pool to handle <abbr title="Network Time Security">NTS</abbr> key exchange connections for your server.</p>
-<p>To add this key, modify the ntpd-rs configuration at <code>/etc/ntpd-rs/ntp.toml</code>,
+<p>To add this key, modify the ntpd-rs configuration at <code>/etc/ntpd-rs/statime.toml</code>,
 adding to the <code>[[nts-ke-server]]</code> section the following:
 <div class="language-toml highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">accepted-pool-authentication-tokens</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"&lt;YOUR TOKEN HERE&gt;"</span><span class="p">]</span>
 </span></code></pre></div></p>

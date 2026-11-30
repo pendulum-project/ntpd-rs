@@ -820,14 +820,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../man/ntp-daemon.8/" class="md-nav__link">
+      <a href="../../man/statime-daemon.8/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    ntp-daemon(8)
+    statime-daemon(8)
   
 
     
@@ -848,14 +848,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../man/ntp.toml.5/" class="md-nav__link">
+      <a href="../../man/statime.toml.5/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    ntp.toml(5)
+    statime.toml(5)
   
 
     
@@ -876,14 +876,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../man/ntp-ctl.8/" class="md-nav__link">
+      <a href="../../man/statime.8/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    ntp-ctl(8)
+    statime(8)
   
 
     
@@ -904,14 +904,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../man/ntp-metrics-exporter.8/" class="md-nav__link">
+      <a href="../../man/statime-metrics.8/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    ntp-metrics-exporter(8)
+    statime-metrics(8)
   
 
     
@@ -1306,7 +1306,7 @@ server, or choose an alternative <abbr title="Network Time Security">NTS</abbr> 
 </div>
 <h3 id="using-only-1-or-2-nts-sources">Using only 1 or 2 <abbr title="Network Time Security">NTS</abbr> sources</h3>
 <p>With hand-selected <abbr title="Network Time Security">NTS</abbr> sources, there is likely more trust in the time received from them, and lower risk of interference with the communication with those sources. Therefore, the protection in depth offered by requiring a minimum number of time sources to agree before modifying the clock is not as necessary, and can inhibit running with only one or two sources.</p>
-<p>To disable this protection, include the following snippet in your <code>ntp.toml</code>
+<p>To disable this protection, include the following snippet in your <code>statime.toml</code>
 <div class="language-toml highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">[synchronization]</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">minimum-agreeing-sources</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span>
 </span></code></pre></div></p>

@@ -825,14 +825,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../man/ntp-daemon.8/" class="md-nav__link">
+      <a href="../../man/statime-daemon.8/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    ntp-daemon(8)
+    statime-daemon(8)
   
 
     
@@ -853,14 +853,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../man/ntp.toml.5/" class="md-nav__link">
+      <a href="../../man/statime.toml.5/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    ntp.toml(5)
+    statime.toml(5)
   
 
     
@@ -881,14 +881,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../man/ntp-ctl.8/" class="md-nav__link">
+      <a href="../../man/statime.8/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    ntp-ctl(8)
+    statime(8)
   
 
     
@@ -909,14 +909,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../man/ntp-metrics-exporter.8/" class="md-nav__link">
+      <a href="../../man/statime-metrics.8/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    ntp-metrics-exporter(8)
+    statime-metrics(8)
   
 
     
@@ -1276,8 +1276,8 @@
 <h1 id="migrating-from-chrony">Migrating from chrony</h1>
 <p>Both chrony and ntpd-rs can serve a similar role on Unix systems. This guide aims to help those migrating machines currently running chrony to ntpd-rs. We assume some experience with the <a href="https://chrony-project.org/doc/4.3/chrony.conf.html">chrony configuration format</a>. A user with no or little chrony experience may be better off following our <a href="../getting-started/">getting started guide</a>.</p>
 <p>Before we start with the specifics on how to convert individual directives, first a few notes. In contrast with the chrony configuration format, which acts like a list of commands to the client, the ntpd-rs configuration is a <a href="https://toml.io/">TOML</a> file. In particular, this means configuration is done by giving values for properties. As such, fields cannot be repeated unless they are part of a list, such as with the <code>[[source]]</code> sections and <code>[[server]]</code> sections. Comments can be added by starting them with a <code>#</code>. The remainder of the line is then ignored.</p>
-<p>Please note that for some of the settings below, ntpd-rs and chrony use different defaults. When converting a configuration, please pay particular attention to <code>minsources</code>/<code>minimum-agreeing-sources</code>, <code>maxstep</code> and the corresponding <code>-panic-thresholds</code>, and any settings for <abbr title="Network Time Security">NTS</abbr> server functionality. Validation of the resulting ntpd-rs configuration can be done with <code>ntp-ctl validate -c &lt;path&gt;</code>, which should at least catch the most egregious errors.</p>
-<p>This guide does not go into detail on all of chrony's configuration directives, but rather focusses on those most important for successful migration. If a directive is not mentioned here, there may still be ntpd-rs options in the <a href="../../man/ntp.toml.5/">configuration reference</a> that achieve the desired effect. Note that not all functionality of chrony is currently supported, a short overview of major differences is given <a href="#non-supported-features">at the end of this document</a></p>
+<p>Please note that for some of the settings below, ntpd-rs and chrony use different defaults. When converting a configuration, please pay particular attention to <code>minsources</code>/<code>minimum-agreeing-sources</code>, <code>maxstep</code> and the corresponding <code>-panic-thresholds</code>, and any settings for <abbr title="Network Time Security">NTS</abbr> server functionality. Validation of the resulting ntpd-rs configuration can be done with <code>statime validate -c &lt;path&gt;</code>, which should at least catch the most egregious errors.</p>
+<p>This guide does not go into detail on all of chrony's configuration directives, but rather focusses on those most important for successful migration. If a directive is not mentioned here, there may still be ntpd-rs options in the <a href="../../man/statime.toml.5/">configuration reference</a> that achieve the desired effect. Note that not all functionality of chrony is currently supported, a short overview of major differences is given <a href="#non-supported-features">at the end of this document</a></p>
 <h2 id="time-sources">Time sources</h2>
 <h3 id="server-directives">Server directives</h3>
 <p>Client-server connections need to be migrated in one of two ways:</p>
@@ -1337,7 +1337,7 @@ Note that although the effect of this option is the same as chrony's <code>minso
 </span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="n">startup-step-panic-threshold</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">forward</span><span class="p">=</span><span class="s2">"inf"</span><span class="p">,</span><span class="w"> </span><span class="n">backward</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">86400</span><span class="w"> </span><span class="p">}</span>
 </span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">accumulated-step-panic-threshold</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"inf"</span>
 </span></code></pre></div></p>
-<p>Chrony and ntpd-rs use different algorithms for synchronizing the time. This means that options for tuning filtering of the time differ significantly, and we cannot offer precise guidance on how to translate the chrony parameters to values for ntpd-rs. When migrating a configuration that tunes chrony's algorithm, one should take the intent of the tuning and use that as guidance when choosing which <a href="../../man/ntp.toml.5/#synchronization">time synchronization options</a> to change.</p>
+<p>Chrony and ntpd-rs use different algorithms for synchronizing the time. This means that options for tuning filtering of the time differ significantly, and we cannot offer precise guidance on how to translate the chrony parameters to values for ntpd-rs. When migrating a configuration that tunes chrony's algorithm, one should take the intent of the tuning and use that as guidance when choosing which <a href="../../man/statime.toml.5/#synchronization">time synchronization options</a> to change.</p>
 <p>When tuning the synchronization algorithm, it is important to note a major philosophical difference between chrony and ntpd-rs. For chrony, the majority of the algorithm tuning parameters are set on an individual time source. Within ntpd-rs, all control of the filtering is done via global parameters. Although we do not expect this to be the case, should there be specific parameters you would wish to configure on a per-source basis, please let us know so we can consider this for future releases.</p>
 <h2 id="server-configuration">Server configuration</h2>
 <p>Server configuration in ntpd-rs works quite a bit differently from chrony. Rather than enabling time server functionality by <code>allow</code>ing remote connections to the server, one or more serving instances can be individually configured. Each of these comes with its own allow and deny list.

@@ -81,19 +81,19 @@
          <lastmod>2026-11-30</lastmod>
     </url>
     <url>
-         <loc>https://docs.ntpd-rs.pendulum-project.org/latest/man/ntp-ctl.8/</loc>
+         <loc>https://docs.ntpd-rs.pendulum-project.org/latest/man/statime-daemon.8/</loc>
          <lastmod>2026-11-30</lastmod>
     </url>
     <url>
-         <loc>https://docs.ntpd-rs.pendulum-project.org/latest/man/ntp-daemon.8/</loc>
+         <loc>https://docs.ntpd-rs.pendulum-project.org/latest/man/statime-metrics.8/</loc>
          <lastmod>2026-11-30</lastmod>
     </url>
     <url>
-         <loc>https://docs.ntpd-rs.pendulum-project.org/latest/man/ntp-metrics-exporter.8/</loc>
+         <loc>https://docs.ntpd-rs.pendulum-project.org/latest/man/statime.8/</loc>
          <lastmod>2026-11-30</lastmod>
     </url>
     <url>
-         <loc>https://docs.ntpd-rs.pendulum-project.org/latest/man/ntp.toml.5/</loc>
+         <loc>https://docs.ntpd-rs.pendulum-project.org/latest/man/statime.toml.5/</loc>
          <lastmod>2026-11-30</lastmod>
     </url>
 </urlset>

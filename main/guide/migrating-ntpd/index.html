@@ -792,14 +792,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../man/ntp-daemon.8/" class="md-nav__link">
+      <a href="../../man/statime-daemon.8/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    ntp-daemon(8)
+    statime-daemon(8)
   
 
     
@@ -820,14 +820,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../man/ntp.toml.5/" class="md-nav__link">
+      <a href="../../man/statime.toml.5/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    ntp.toml(5)
+    statime.toml(5)
   
 
     
@@ -848,14 +848,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../man/ntp-ctl.8/" class="md-nav__link">
+      <a href="../../man/statime.8/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    ntp-ctl(8)
+    statime(8)
   
 
     
@@ -876,14 +876,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../man/ntp-metrics-exporter.8/" class="md-nav__link">
+      <a href="../../man/statime-metrics.8/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    ntp-metrics-exporter(8)
+    statime-metrics(8)
   
 
     
@@ -1210,8 +1210,8 @@
 <h1 id="migrating-from-ntpd">Migrating from ntpd</h1>
 <p>Both <a href="https://www.ntp.org/">ntpd</a>, the <abbr title="Network Time Protocol">NTP</abbr> reference implementation, and ntpd-rs can serve a similar role on Unix systems. This is a guide for converting a ntpd configuration into a ntpd-rs configuration. We assume some experience with the <a href="https://www.ntp.org/documentation/4.2.8-series/comdex/">ntpd configuration format</a>. A user with no or little ntpd experience may be better of following our <a href="../getting-started/">getting started guide</a>.</p>
 <p>Configuration for ntpd uses a custom format that functions as a list of commands. In contrast, ntpd-rs uses a configuration file in the <code>.toml</code> format that gives values to properties. That means that in most cases fields cannot be repeated. Comments can be added by starting them with a <code>#</code>. The remainder of the line is then ignored.</p>
-<p>An <code>ntpd-rs</code> configuration can be validated with <code>ntp-ctl validate -c &lt;path&gt;</code>. This will check all field names, and in some cases validates that a value is within the range of valid values for that property.</p>
-<p>This guide will not go into detail on all of ntpd's configuration directives, but rather focus on those most important for successful migration. If a particular directive is not mentioned here, there may still be ntpd-rs options in the <a href="../../man/ntp.toml.5/">configuration reference</a> that achieve the desired effect. Note that not all functionality of ntpd is currently supported, a short overview of major differences is given <a href="#unsupported-features">at the end of this document</a>.</p>
+<p>An <code>ntpd-rs</code> configuration can be validated with <code>statime validate -c &lt;path&gt;</code>. This will check all field names, and in some cases validates that a value is within the range of valid values for that property.</p>
+<p>This guide will not go into detail on all of ntpd's configuration directives, but rather focus on those most important for successful migration. If a particular directive is not mentioned here, there may still be ntpd-rs options in the <a href="../../man/statime.toml.5/">configuration reference</a> that achieve the desired effect. Note that not all functionality of ntpd is currently supported, a short overview of major differences is given <a href="#unsupported-features">at the end of this document</a>.</p>
 <h2 id="time-sources">Time sources</h2>
 <p>The <code>server</code> and <code>pool</code> commands have a direct equivalent in ntpd-rs:</p>
 <div class="language-toml highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># ntpd</span>
@@ -1255,7 +1255,7 @@ If fewer agreeing source are available, no synchronization is performed and the 
 </span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">startup-step-panic-threshold</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">forward</span><span class="p">=</span><span class="s2">"inf"</span><span class="p">,</span><span class="w"> </span><span class="n">backward</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">86400</span><span class="w"> </span><span class="p">}</span>
 </span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">accumulated-step-panic-threshold</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"inf"</span>
 </span></code></pre></div></p>
-<p>ntpd and ntpd-rs use different algorithms for synchronizing the time. This means that options for tuning filtering of the time differ significantly, and we cannot offer precise guidance on how to translate the ntpd parameters to values for ntpd-rs. When migrating a configuration that tunes ntpd's algorithm, one should take the intent of the tuning and use that as guidance when choosing which of ntpd-rs's <a href="../../man/ntp.toml.5/#synchronization">time synchronization options</a> to change.</p>
+<p>ntpd and ntpd-rs use different algorithms for synchronizing the time. This means that options for tuning filtering of the time differ significantly, and we cannot offer precise guidance on how to translate the ntpd parameters to values for ntpd-rs. When migrating a configuration that tunes ntpd's algorithm, one should take the intent of the tuning and use that as guidance when choosing which of ntpd-rs's <a href="../../man/statime.toml.5/#synchronization">time synchronization options</a> to change.</p>
 <h2 id="server-configuration-access-control">Server Configuration &amp; Access Control</h2>
 <p>The <a href="https://www.ntp.org/documentation/4.2.8-series/accopt/"><code>restrict</code> command</a> is used in ntpd to deny requests from a client. In ntpd this is a global setting. A flag configures what happens with connections from this client. For instance, <code>ignore</code> will silently ignore the request, while <code>kod</code> sends a response to the client that notifies it that its request is denied.</p>
 <p>This logic is expressed differently in ntpd-rs. A specific server can be configured to have a <code>denylist</code> and an <code>allowlist</code>.

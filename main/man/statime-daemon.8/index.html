@@ -8,13 +8,13 @@
       
       
       
-        <link rel="canonical" href="https://docs.ntpd-rs.pendulum-project.org/latest/man/ntp-metrics-exporter.8/">
+        <link rel="canonical" href="https://docs.ntpd-rs.pendulum-project.org/latest/man/statime-daemon.8/">
       
       
-        <link rel="prev" href="../ntp-ctl.8/">
+        <link rel="prev" href="../../guide/security-guidance/">
       
       
-        <link rel="next" href="../../development/code-structure/">
+        <link rel="next" href="../statime.toml.5/">
       
       
         
@@ -25,7 +25,7 @@
     
     
       
-        <title>ntp-metrics-exporter(8) - ntpd-rs documentation</title>
+        <title>statime-daemon(8) - ntpd-rs documentation</title>
       
     
     
@@ -116,7 +116,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              ntp-metrics-exporter(8)
+              statime-daemon(8)
             
           </span>
         </div>
@@ -681,90 +681,6 @@
                 
   
   
-  
-  
-    <li class="md-nav__item">
-      <a href="../ntp-daemon.8/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    ntp-daemon(8)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../ntp.toml.5/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    ntp.toml(5)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../ntp-ctl.8/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    ntp-ctl(8)
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
     
   
   
@@ -784,7 +700,7 @@
   <span class="md-ellipsis">
     
   
-    ntp-metrics-exporter(8)
+    statime-daemon(8)
   
 
     
@@ -794,6 +710,90 @@
 
       </a>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../statime.toml.5/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    statime.toml(5)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../statime.8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    statime(8)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../statime-metrics.8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    statime-metrics(8)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1041,32 +1041,42 @@
 
 
 <!-- ---
-title: NTP-METRICS-EXPORTER(8) ntpd-rs 2.0.0-alpha.20261113 | ntpd-rs
+title: STATIME-DAEMON(8) ntpd-rs 2.0.0-alpha.20261113 | ntpd-rs
 --- -->
 
 <h1 id="name">NAME</h1>
-<p><code>ntp-metrics-exporter</code> - Prometheus/OpenMetrics exporter for the ntpd-rs daemon</p>
+<p><code>statime-daemon</code> - ntpd-rs Network Time Protocol service daemon</p>
 <h1 id="synopsis">SYNOPSIS</h1>
-<p><code>ntp-metrics-exporter</code> [<code>-c</code> <em>path</em>] <br />
-<code>ntp-metrics-exporter</code> <code>-h</code> <br />
-<code>ntp-metrics-exporter</code> <code>-v</code></p>
+<p><code>statime-daemon</code> [<code>-c</code> <em>path</em>] [<code>-l</code> <em>loglevel</em>] <br />
+<code>statime-daemon</code> <code>-h</code> <br />
+<code>statime-daemon</code> <code>-v</code></p>
 <h1 id="description">DESCRIPTION</h1>
-<p>Exports the status metrics from the ntpd-rs daemon as Prometheus/OpenMetrics
-via an HTTP socket.</p>
+<p><code>statime-daemon</code> is the Network Time Protocol (<abbr title="Network Time Protocol">NTP</abbr>) service daemon for ntpd-rs, an
+<abbr title="Network Time Protocol">NTP</abbr> implementation with a focus on security and stability. The <code>statime-daemon</code> can
+be configured as both an <abbr title="Network Time Protocol">NTP</abbr> client and an <abbr title="Network Time Protocol">NTP</abbr> server. The daemon also works
+with the Network Time Security (<abbr title="Network Time Security">NTS</abbr>) protocol. Details of the configuration
+of the daemon and implementation details can be found in statime.toml(5), where
+several concepts of the statime-daemon are also explained.</p>
 <h1 id="options">OPTIONS</h1>
 <dl>
 <dt><code>-c</code> <em>path</em>, <code>--config</code>=<em>path</em></dt>
-<dd>Path to the configuration file where the observation socket path for
-connecting with the ntp-daemon is specified. This defaults to
-<code>/etc/ntpd-rs/ntp.toml</code> if not specified.</dd>
+<dd>The configuration file path for the statime-daemon where settings for the
+configuration of ntpd-rs are stored. If not specified the default
+configuration file is <code>/etc/ntpd-rs/statime.toml</code>.</dd>
 <dt><code>-h</code>, <code>--help</code></dt>
 <dd>Display usage instructions.</dd>
+<dt><code>-l</code> <em>loglevel</em>, <code>--log-level</code>=<em>loglevel</em></dt>
+<dd>Change which log messages are logged to stdout. Available log levels are
+<em>trace</em>, <em>debug</em>, <em>info</em>, <em>warn</em> and <em>error</em> (from lower to higher
+priority). Only messages with the given priority and higher will be
+displayed. The default log level is <em>info</em>.</dd>
 <dt><code>-v</code>, <code>--version</code></dt>
 <dd>Display version information.</dd>
 </dl>
 <h1 id="see-also">SEE ALSO</h1>
-<p><a href="../ntp-daemon.8/">ntp-daemon(8)</a>, <a href="../ntp-ctl.8/">ntp-ctl(8)</a>,
-<a href="../ntp.toml.5/">ntp.toml(5)</a></p>
+<p><a href="../statime.8/">statime(8)</a>,
+<a href="../statime-metrics.8/">statime-metrics(8)</a>,
+<a href="../statime.toml.5/">statime.toml(5)</a></p>
 
 
 

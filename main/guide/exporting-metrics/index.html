@@ -764,14 +764,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../man/ntp-daemon.8/" class="md-nav__link">
+      <a href="../../man/statime-daemon.8/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    ntp-daemon(8)
+    statime-daemon(8)
   
 
     
@@ -792,14 +792,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../man/ntp.toml.5/" class="md-nav__link">
+      <a href="../../man/statime.toml.5/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    ntp.toml(5)
+    statime.toml(5)
   
 
     
@@ -820,14 +820,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../man/ntp-ctl.8/" class="md-nav__link">
+      <a href="../../man/statime.8/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    ntp-ctl(8)
+    statime(8)
   
 
     
@@ -848,14 +848,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../man/ntp-metrics-exporter.8/" class="md-nav__link">
+      <a href="../../man/statime-metrics.8/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    ntp-metrics-exporter(8)
+    statime-metrics(8)
   
 
     
@@ -1157,7 +1157,7 @@
 <p>If ntpd-rs was installed from the packages distributed by us, the default configuration will already have enabled the observation socket. Furthermore, these packages contain a systemd unit file that enables the metrics exporter with a reasonable configuration. This can be enabled with
 <div class="language-sh highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span><span class="nb">enable</span><span class="w"> </span>--now<span class="w"> </span>ntpd-rs-metrics
 </span></code></pre></div></p>
-<p>After enabling the metrics exporter, a prometheus metrics dataset will be served on <code>127.0.0.1:9975/metrics</code> by default. This can be adjusted with the following configuration section in <a href="../../man/ntp.toml.5/#observability">ntp.toml</a> to expose this to Prometheus:</p>
+<p>After enabling the metrics exporter, a prometheus metrics dataset will be served on <code>127.0.0.1:9975/metrics</code> by default. This can be adjusted with the following configuration section in <a href="../../man/statime.toml.5/#observability">statime.toml</a> to expose this to Prometheus:</p>
 <div class="language-toml highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">[observability]</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">metrics-exporter-listen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"[::]:9975"</span>
 </span></code></pre></div>
@@ -1260,13 +1260,13 @@
 <p>When installed through cargo or from source, two things need to be configured manually: </p>
 <ul>
 <li>Enable the observability socket in the ntpd-rs configuration.</li>
-<li>Configure the system to run ntp-metrics-exporter as a service.</li>
+<li>Configure the system to run statime-metrics as a service.</li>
 </ul>
 <p>The observability socket can be enabled by adding the following to the configuration:
 <div class="language-toml highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">[observability]</span>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">observation-path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/var/run/ntpd-rs/observe"</span>
 </span></code></pre></div></p>
-<p>Next, configure your system to run the ntp-metrics-exporter binary as a service. For systemd based systems, an example is provided below.
+<p>Next, configure your system to run the statime-metrics binary as a service. For systemd based systems, an example is provided below.
 <div class="language-ini highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">[Unit]</span>
 </span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="na">Description</span><span class="o">=</span><span class="s">Network Time Service (ntpd-rs) metrics exporter</span>
 </span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="na">Documentation</span><span class="o">=</span><span class="s">https://github.com/pendulum-project/ntpd-rs</span>
@@ -1274,7 +1274,7 @@
 </span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="k">[Service]</span>
 </span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="na">Type</span><span class="o">=</span><span class="s">notify</span>
 </span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="na">Restart</span><span class="o">=</span><span class="s">yes</span>
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="na">ExecStart</span><span class="o">=</span><span class="s">/usr/bin/ntp-metrics-exporter</span>
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="na">ExecStart</span><span class="o">=</span><span class="s">/usr/bin/statime-metrics</span>
 </span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="na">Environment</span><span class="o">=</span><span class="s">"RUST_LOG=info"</span>
 </span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="na">RuntimeDirectory</span><span class="o">=</span><span class="s">ntpd-rs-observe</span>
 </span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="na">User</span><span class="o">=</span><span class="s">ntpd-rs-observe</span>

@@ -781,14 +781,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../man/ntp-daemon.8/" class="md-nav__link">
+      <a href="../../man/statime-daemon.8/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    ntp-daemon(8)
+    statime-daemon(8)
   
 
     
@@ -809,14 +809,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../man/ntp.toml.5/" class="md-nav__link">
+      <a href="../../man/statime.toml.5/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    ntp.toml(5)
+    statime.toml(5)
   
 
     
@@ -837,14 +837,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../man/ntp-ctl.8/" class="md-nav__link">
+      <a href="../../man/statime.8/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    ntp-ctl(8)
+    statime(8)
   
 
     
@@ -865,14 +865,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../man/ntp-metrics-exporter.8/" class="md-nav__link">
+      <a href="../../man/statime-metrics.8/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    ntp-metrics-exporter(8)
+    statime-metrics(8)
   
 
     
@@ -1236,7 +1236,7 @@ This rule ensures that the pps0 device allows read access from the <code>ntpd-rs
 </span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>sudo<span class="w"> </span>udevadm<span class="w"> </span>trigger<span class="w"> </span>/dev/pps0
 </span></code></pre></div></p>
 <h2 id="running-with-gpspps-sources-only">Running with <abbr title="Global Positioning System">GPS</abbr>/<abbr title="Pulse Per Second">PPS</abbr> sources only</h2>
-<p>When running without any other sources but a <abbr title="Global Positioning System">GPS</abbr> and/or <abbr title="Pulse Per Second">PPS</abbr> device, your setup likely has less than 3 sources. This means you will also need to update the minimum number of sources that need to agree on the time before it is accepted. With only <abbr title="Global Positioning System">GPS</abbr>/<abbr title="Pulse Per Second">PPS</abbr> as a source, the defense in depth of more than one agreeing source is less necessary as those are harder to attack, and this can be disabled by adding the following snippet to your <code>ntp.toml</code>
+<p>When running without any other sources but a <abbr title="Global Positioning System">GPS</abbr> and/or <abbr title="Pulse Per Second">PPS</abbr> device, your setup likely has less than 3 sources. This means you will also need to update the minimum number of sources that need to agree on the time before it is accepted. With only <abbr title="Global Positioning System">GPS</abbr>/<abbr title="Pulse Per Second">PPS</abbr> as a source, the defense in depth of more than one agreeing source is less necessary as those are harder to attack, and this can be disabled by adding the following snippet to your <code>statime.toml</code>
 <div class="language-toml highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="k">[synchronization]</span>
 </span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="n">minimum-agreeing-sources</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span>
 </span></code></pre></div></p>
