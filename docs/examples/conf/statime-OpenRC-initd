@@ -4,7 +4,7 @@
 supervisor=supervise-daemon
 
 name=statime
-description="Network Time Service (Statime)"
+description="Time Synchronization Daemon (Statime)"
 command=/usr/bin/statime-daemon
 command_args="-c $CONFIG"
 # log the stderror and stdout to /var/log/statime.log

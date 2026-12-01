@@ -79,7 +79,7 @@ This is the SystemD configuration used by the Statime Linux installer.
 
 ```ini
 [Unit]
-Description=Rust Network Time Service
+Description=Time Synchronization Daemon (Statime)
 Documentation=https://github.com/trifectatechfoundation/statime
 After=network-online.target
 Wants=network-online.target

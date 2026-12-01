@@ -1,5 +1,5 @@
 [Unit]
-Description=Network Time Service (Statime)
+Description=Time Synchronization Daemon (Statime)
 Documentation=https://github.com/trifectatechfoundation/statime
 After=network-online.target
 Wants=network-online.target

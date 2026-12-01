@@ -7,7 +7,7 @@ pool for servers supporting NTS has recently been set up at
 
 ## Using the SRV variant of the pool
 
-Station versions 1.8.0 (still called ntpd-rs at that time) and later support 
+Statime versions 1.8.0 (still called ntpd-rs at that time) and later support 
 using the SRV variant of the experimental pool. They can use the pool by adding 
 the following source to their configuration:
 ```toml

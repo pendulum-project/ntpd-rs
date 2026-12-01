@@ -131,7 +131,7 @@ observation-path = "/var/run/statime/observe"
 Next, configure your system to run the statime-metrics binary as a service. For systemd based systems, an example is provided below.
 ```ini
 [Unit]
-Description=Network Time Service (Statime) metrics exporter
+Description=Time Synchronization Daemon (Statime) metrics exporter
 Documentation=https://github.com/trifectatechfoundation/statime
 
 [Service]
