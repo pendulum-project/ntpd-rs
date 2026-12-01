@@ -4,7 +4,7 @@ title: STATIME-DAEMON(8) Statime 2.0.0-alpha.20261113 | Statime
 
 # NAME
 
-`statime-daemon` - Statime Network Time Service daemon
+`statime-daemon` - Statime Time Synchronization Daemon
 
 # SYNOPSIS
 

@@ -34,7 +34,7 @@ ensure that source and steering logic is regularly called.
 
 ### timestamped-socket
 
-The `timestamped-socket` provides an async interface to the Linux kernel's
+The `timestamped-socket` crate provides an async interface to the Linux kernel's
 kernel-level network timestamping functionality. It wraps the system calls for
 configuring kernel-level timestamping and for retrieving the actual timestamps.
 Touching the network layer uses `libc` and is inherently unsafe.
@@ -46,9 +46,9 @@ system clock. Touching the system clock uses `libc` and is inherently unsafe.
 
 ### pps-time
 
-The [`pps-time` crate](https://github.com/pendulum-project/pps-time) wraps the 
-system calls needed to interact with a PPS device. To interact with PPS devices 
-ioctl system calls are used, which uses `libc` and is inherently unsafe.
+The `pps-time` crate wraps the system calls needed to interact with a PPS 
+device. To interact with PPS devices ioctl system calls are used, which uses 
+`libc` and is inherently unsafe.
 
 ### statime
 

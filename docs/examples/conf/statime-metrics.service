@@ -1,5 +1,5 @@
 [Unit]
-Description=Network Time Service (Statime) metrics exporter
+Description=Time Synchronization Daemon (Statime) metrics exporter
 Documentation=https://github.com/trifectatechfoundation/statime
 
 [Service]
