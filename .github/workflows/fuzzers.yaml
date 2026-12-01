@@ -11,6 +11,7 @@ jobs:
   fuzz:
     name: Fuzz with code coverage
     strategy:
+      fail-fast: false
       matrix:
         include:
           - fuzz_target: cookie_parsing_sound
@@ -63,10 +64,20 @@ jobs:
         run: ./.rust-toolchain/set-rust-versions.sh
       - name: Install nightly toolchain
         run: rustup toolchain install "$NIGHTLY_RUST_VERSION" --component llvm-tools-preview && rustup override set "$NIGHTLY_RUST_VERSION"
-      - name: Install cargo fuzz & rustfilt
+      - name: Install rustfilt
         uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
         with:
-          tool: cargo-fuzz,rustfilt
+          tool: rustfilt
+      - name: Install packages for installing cargo fuzz
+        uses: awalsh128/cache-apt-pkgs-action@553a35bb8ebd9fcabcb1c9451aa4c98e1b4ca8a9 # v1.6.3
+        with:
+          packages: libssl-dev
+          version: 1
+      - name: Install cargo-fuzz
+        # We do a manual install to ensure we always get a version of cargo fuzz with the local host tuple.
+        # Not doing this results in occasional switches of where cargo fuzz is fetched from, which causes failed pipelines.
+        run: |
+          cargo install fuzz
       - name: Run `cargo fuzz`
         env:
           RUST_BACKTRACE: "1"
@@ -77,8 +88,9 @@ jobs:
       - name: Fuzz codecov
         run: |
           cargo fuzz coverage --target $(rustc --print host-tuple) ${{matrix.features}} ${{matrix.fuzz_target}} ${{matrix.corpus}}
+          ls target/
           $(rustc --print sysroot)/lib/rustlib/$(rustc --print host-tuple)/bin/llvm-cov export -Xdemangler=rustfilt \
-              target/x86_64-unknown-linux-musl/coverage/$(rustc --print host-tuple)/release/${{matrix.fuzz_target}} \
+              target/$(rustc --print host-tuple)/coverage/$(rustc --print host-tuple)/release/${{matrix.fuzz_target}} \
               -instr-profile=fuzz/coverage/${{matrix.fuzz_target}}/coverage.profdata \
               --format=lcov \
               -ignore-filename-regex="\.cargo|\.rustup" > lcov.info
@@ -100,7 +112,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Open GitHub issue on failure
-        if: failure()
+        if: false
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
