@@ -732,6 +732,13 @@ impl<ControllerRef: AsRef<KalmanController<Storage, C>>, Storage: KalmanStorage<
             .with_ref(|state| state.filter.link_offset(self.link_id))
     }
 
+    fn time_of_last_measurement(&self) -> Result<Option<Timestamp<TAI>>, Self::Error> {
+        self.controller
+            .as_ref()
+            .state
+            .with_mut(|state| state.filter.link_time_of_last_measurement(self.link_id))
+    }
+
     fn id(&self) -> LinkId {
         self.link_id
     }

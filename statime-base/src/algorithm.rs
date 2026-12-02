@@ -169,6 +169,12 @@ pub trait Link {
     /// May fail when the link is not external
     fn measured_offset(&self) -> Result<Duration, Self::Error>;
 
+    /// When the last measurement of this source occured.
+    ///
+    /// # Errors
+    /// May fail only when something is bugged in the library.
+    fn time_of_last_measurement(&self) -> Result<Option<Timestamp<TAI>>, Self::Error>;
+
     /// Returns the poll rate needed to get the desired accuracy from this link.
     ///
     /// # Errors
@@ -214,6 +220,10 @@ impl<T: Link> Link for std::boxed::Box<T> {
 
     fn measured_offset(&self) -> Result<Duration, Self::Error> {
         (**self).measured_offset()
+    }
+
+    fn time_of_last_measurement(&self) -> Result<Option<Timestamp<TAI>>, Self::Error> {
+        (**self).time_of_last_measurement()
     }
 
     fn desired_poll_interval(&self) -> Result<Duration, Self::Error> {
@@ -262,6 +272,10 @@ impl<T: Link> Link for std::rc::Rc<T> {
         (**self).measured_offset()
     }
 
+    fn time_of_last_measurement(&self) -> Result<Option<Timestamp<TAI>>, Self::Error> {
+        (**self).time_of_last_measurement()
+    }
+
     fn desired_poll_interval(&self) -> Result<Duration, Self::Error> {
         (**self).desired_poll_interval()
     }
@@ -306,6 +320,10 @@ impl<T: Link> Link for std::sync::Arc<T> {
 
     fn measured_offset(&self) -> Result<Duration, Self::Error> {
         (**self).measured_offset()
+    }
+
+    fn time_of_last_measurement(&self) -> Result<Option<Timestamp<TAI>>, Self::Error> {
+        (**self).time_of_last_measurement()
     }
 
     fn desired_poll_interval(&self) -> Result<Duration, Self::Error> {

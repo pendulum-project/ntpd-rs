@@ -909,6 +909,10 @@ mod test {
             Ok(statime_base::Duration::ZERO)
         }
 
+        fn time_of_last_measurement(&self) -> Result<Option<Timestamp<TAI>>, Self::Error> {
+            unimplemented!()
+        }
+
         fn id(&self) -> LinkId {
             unimplemented!()
         }
@@ -1016,6 +1020,10 @@ mod test {
 
             fn measured_offset(&self) -> Result<statime_base::Duration, Self::Error> {
                 Ok(statime_base::Duration::ZERO)
+            }
+
+            fn time_of_last_measurement(&self) -> Result<Option<Timestamp<TAI>>, Self::Error> {
+                unimplemented!()
             }
 
             fn id(&self) -> LinkId {

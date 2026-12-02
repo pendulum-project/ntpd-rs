@@ -519,6 +519,12 @@ mod tests {
             Ok(statime_base::Duration::ZERO)
         }
 
+        fn time_of_last_measurement(
+            &self,
+        ) -> Result<Option<statime_base::Timestamp<statime_base::TAI>>, Self::Error> {
+            unimplemented!()
+        }
+
         fn id(&self) -> statime_base::LinkId {
             self.0
         }

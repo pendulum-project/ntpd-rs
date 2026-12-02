@@ -101,6 +101,7 @@ pub struct ObservableDrivenLink {
     pub delay: Option<statime_base::Duration>,
     pub active: bool,
     pub last_request: Option<Timestamp<TAI>>,
+    pub last_measurement: Option<Timestamp<TAI>>,
     pub request_interval: Option<core::time::Duration>,
 }
 
