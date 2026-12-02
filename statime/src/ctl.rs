@@ -424,7 +424,7 @@ mod tests {
     use std::path::Path;
     use std::{collections::HashMap, os::unix::prelude::PermissionsExt};
 
-    use statime_ntp::SystemSnapshot;
+    use statime_ntp::{NtpSnapshot, SystemSnapshot};
 
     use crate::{
         daemon::{
@@ -474,6 +474,7 @@ mod tests {
             servers: vec![],
             spawners: vec![],
             clocks: HashMap::new(),
+            global_ntp: NtpSnapshot::default(),
         };
         let result = write_socket_helper(Format::Plain, value).await?;
 
@@ -494,6 +495,7 @@ mod tests {
             servers: vec![],
             spawners: vec![],
             clocks: HashMap::new(),
+            global_ntp: NtpSnapshot::default(),
         };
         let result = write_socket_helper(Format::Prometheus, value).await?;
 

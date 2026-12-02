@@ -6,7 +6,7 @@ use super::server::ServerStats;
 use super::sockets::create_unix_socket_with_permissions;
 use libc::{ECONNABORTED, EMFILE, ENFILE, ENOBUFS, ENOMEM};
 use statime_base::{Clock, LinkId, StdController, TAI, TimeSnapshot, Timestamp};
-use statime_ntp::{ClockId, ObservableSourceState, SystemSnapshot};
+use statime_ntp::{ClockId, NtpSnapshot, ObservableSourceState, SystemSnapshot};
 use std::borrow::Cow;
 use std::collections::HashMap;
 use std::convert::Into;
@@ -28,6 +28,7 @@ pub struct ObservableState {
     pub servers: Vec<ObservableServerState>,
     pub spawners: Vec<ObservableSpawnerState>,
     pub clocks: HashMap<String, TimeSnapshot>,
+    pub global_ntp: NtpSnapshot,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -217,6 +218,7 @@ async fn handle_connection<
         servers: Vec::new(),
         spawners: system.spawners(),
         clocks: system.clocks(),
+        global_ntp: system.ntp_state(),
     };
     super::sockets::write_json(stream, &observe).await?;
 
