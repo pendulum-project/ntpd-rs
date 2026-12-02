@@ -22,7 +22,7 @@ pub struct NtpSpawnerConfig {
 }
 
 use super::{
-    ClockId, LinkTerminationReason, SpawnFailureReason, Spawner, SpawnerId,
+    ClockId, LinkTerminationReason, SpawnFailureReason, Spawner, SpawnerDescription, SpawnerId,
     resolve_single_ntp_server,
 };
 
@@ -147,6 +147,14 @@ where
         }
         if reason != LinkTerminationReason::MustDemobilize {
             state.has_spawned = false;
+        }
+    }
+
+    fn description(&self) -> SpawnerDescription {
+        SpawnerDescription {
+            kind: "NTP".into(),
+            name: self.config.address.to_string().into(),
+            desired_links: 1,
         }
     }
 }

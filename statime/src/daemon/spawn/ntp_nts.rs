@@ -16,7 +16,7 @@ use crate::daemon::dns::resolve_ke;
 use crate::daemon::ntp_source::SourceTask;
 use crate::daemon::spawn::{
     CreationParameters, LinkTerminationReason, NormalizedAddress, NtpAddress, NtsKeAddress,
-    SpawnFailureReason, resolve_single_ntp_server,
+    SpawnFailureReason, SpawnerDescription, resolve_single_ntp_server,
 };
 
 use super::{ClockId, Spawner, SpawnerId};
@@ -215,6 +215,14 @@ where
         if reason != LinkTerminationReason::MustDemobilize {
             let mut state = self.state.lock().unwrap();
             state.has_spawned = false;
+        }
+    }
+
+    fn description(&self) -> SpawnerDescription {
+        SpawnerDescription {
+            kind: "NTP (with NTS)".into(),
+            name: self.config.address.to_string().into(),
+            desired_links: 1,
         }
     }
 }

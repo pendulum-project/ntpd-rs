@@ -469,35 +469,41 @@ impl<TimeController: StdController + Sync + Send> System<TimeController> {
         state
             .spawners
             .iter()
-            .map(|(id, data)| ObservableSpawnerState {
-                id: *id,
-                spawn_state: match data.spawn_state {
-                    SpawnState::TryingSpawn(_) => "Trying spawn".to_string(),
-                    SpawnState::Inactive => "Inactive".to_string(),
-                    SpawnState::Timeout(_) => "Timeout".to_string(),
-                },
-                current_timeout: data.current_timeout,
-                last_spawn: data.last_spawn.elapsed(),
-                driven_links: state
-                    .driven_links
-                    .iter()
-                    .filter_map(|(link_id, driven_link)| {
-                        if driven_link.spawner == *id {
-                            Some(ObservableDrivenLink {
-                                link_id: *link_id,
-                                source_type: driven_link.stype.to_string(),
-                                offset: driven_link
-                                    .link
-                                    .measured_offset()
-                                    .unwrap_or(statime_base::Duration::ZERO),
-                                delay: driven_link.link.estimated_delay().unwrap_or_default(),
-                                active: driven_link.link.active().unwrap_or_default(),
-                            })
-                        } else {
-                            None
-                        }
-                    })
-                    .collect(),
+            .map(|(id, data)| {
+                let spawner_description = data.spawner.description();
+                ObservableSpawnerState {
+                    id: *id,
+                    kind: spawner_description.kind,
+                    name: spawner_description.name,
+                    desired_links: spawner_description.desired_links,
+                    spawn_state: match data.spawn_state {
+                        SpawnState::TryingSpawn(_) => "Trying spawn".to_string(),
+                        SpawnState::Inactive => "Inactive".to_string(),
+                        SpawnState::Timeout(_) => "Timeout".to_string(),
+                    },
+                    current_timeout: data.current_timeout,
+                    last_spawn: data.last_spawn.elapsed(),
+                    driven_links: state
+                        .driven_links
+                        .iter()
+                        .filter_map(|(link_id, driven_link)| {
+                            if driven_link.spawner == *id {
+                                Some(ObservableDrivenLink {
+                                    link_id: *link_id,
+                                    source_type: driven_link.stype.to_string(),
+                                    offset: driven_link
+                                        .link
+                                        .measured_offset()
+                                        .unwrap_or(statime_base::Duration::ZERO),
+                                    delay: driven_link.link.estimated_delay().unwrap_or_default(),
+                                    active: driven_link.link.active().unwrap_or_default(),
+                                })
+                            } else {
+                                None
+                            }
+                        })
+                        .collect(),
+                }
             })
             .collect()
     }

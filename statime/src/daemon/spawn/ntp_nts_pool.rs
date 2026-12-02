@@ -18,7 +18,7 @@ use crate::daemon::ntp_source::SourceTask;
 use crate::daemon::spawn::SpawnFailureReason::RetryableFailure;
 use crate::daemon::spawn::{
     CreationParameters, NormalizedAddress, NtpAddress, NtsKeAddress, SpawnFailureReason,
-    resolve_single_ntp_server,
+    SpawnerDescription, resolve_single_ntp_server,
 };
 
 use super::{ClockId, Spawner, SpawnerId};
@@ -265,5 +265,13 @@ where
     ) {
         let mut state = self.state.lock().unwrap();
         state.current_sources.retain(|p| p.id != id);
+    }
+
+    fn description(&self) -> SpawnerDescription {
+        SpawnerDescription {
+            kind: "NTP pool (with NTS)".into(),
+            name: self.config.address.to_string().into(),
+            desired_links: self.config.count,
+        }
     }
 }

@@ -1,6 +1,7 @@
 #[cfg(test)]
 use std::sync::Mutex;
 use std::{
+    borrow::Cow,
     fmt,
     future::Future,
     net::SocketAddr,
@@ -69,6 +70,12 @@ pub enum SpawnFailureReason {
     NetworkIssue,
 }
 
+pub struct SpawnerDescription {
+    pub kind: Cow<'static, str>,
+    pub name: Cow<'static, str>,
+    pub desired_links: usize,
+}
+
 pub type TrySpawnFuture<TimeController> = Box<
     dyn Future<Output = Result<CreationParameters<TimeController>, SpawnFailureReason>>
         + Send
@@ -96,6 +103,7 @@ pub trait Spawner<TimeController: StdController> {
     fn try_spawn(&mut self) -> TrySpawnFuture<TimeController>;
     fn needs_spawn(&self) -> bool;
     fn source_terminated(&mut self, id: LinkId, reason: LinkTerminationReason);
+    fn description(&self) -> SpawnerDescription;
 }
 
 pub(super) async fn resolve_single_ntp_server(address: NtpAddress) -> Option<SocketAddr> {

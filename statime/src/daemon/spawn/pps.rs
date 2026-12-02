@@ -14,7 +14,7 @@ use crate::daemon::{
     spawn::{CreationParameters, LinkTerminationReason},
 };
 
-use super::{ClockId, Spawner, SpawnerId};
+use super::{ClockId, Spawner, SpawnerDescription, SpawnerId};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct PpsSpawnerConfig {
@@ -93,6 +93,14 @@ where
         if reason != LinkTerminationReason::MustDemobilize {
             let mut state = self.state.lock().unwrap();
             state.has_spawned = false;
+        }
+    }
+
+    fn description(&self) -> SpawnerDescription {
+        SpawnerDescription {
+            kind: "PPS".into(),
+            name: self.config.path.to_string_lossy().into_owned().into(),
+            desired_links: 1,
         }
     }
 }
