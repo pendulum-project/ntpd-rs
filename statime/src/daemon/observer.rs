@@ -7,6 +7,7 @@ use super::sockets::create_unix_socket_with_permissions;
 use libc::{ECONNABORTED, EMFILE, ENFILE, ENOBUFS, ENOMEM};
 use statime_base::{Clock, LinkId, StdController, TAI, Timestamp};
 use statime_ntp::{ClockId, ObservableSourceState, SystemSnapshot};
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::convert::Into;
 use std::net::Ipv4Addr;
@@ -81,6 +82,9 @@ impl From<&ServerData> for ObservableServerState {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ObservableSpawnerState {
     pub id: SpawnerId,
+    pub kind: Cow<'static, str>,
+    pub name: Cow<'static, str>,
+    pub desired_links: usize,
     pub spawn_state: String,
     pub current_timeout: Duration,
     pub last_spawn: Duration,

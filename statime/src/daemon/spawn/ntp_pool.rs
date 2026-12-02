@@ -13,7 +13,7 @@ use crate::daemon::ntp_source::SourceTask;
 use crate::daemon::spawn::SpawnFailureReason::{self, RetryableFailure};
 use crate::daemon::spawn::{CreationParameters, NtpAddress};
 
-use super::{Spawner, SpawnerId};
+use super::{Spawner, SpawnerDescription, SpawnerId};
 
 #[derive(Debug, PartialEq, Clone)]
 pub struct NtpPoolSpawnerConfig {
@@ -170,6 +170,14 @@ where
     fn source_terminated(&mut self, id: LinkId, reason: super::LinkTerminationReason) {
         let mut state = self.state.lock().unwrap();
         state.current_sources.retain(|p| p.id != id);
+    }
+
+    fn description(&self) -> SpawnerDescription {
+        SpawnerDescription {
+            kind: "NTP pool".into(),
+            name: self.config.addr.to_string().into(),
+            desired_links: self.config.count,
+        }
     }
 }
 

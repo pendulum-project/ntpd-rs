@@ -12,7 +12,7 @@ use crate::daemon::config::CsptpSourceConfig;
 use crate::daemon::csptp_source::{self, CsptpSourceTask};
 use crate::daemon::spawn::{
     CreationParameters, LinkTerminationReason, NormalizedAddress, NtpAddress, SpawnFailureReason,
-    resolve_single_ntp_server,
+    SpawnerDescription, resolve_single_ntp_server,
 };
 
 use super::{ClockId, Spawner, SpawnerId};
@@ -186,6 +186,14 @@ where
         }
         if reason != LinkTerminationReason::MustDemobilize {
             state.has_spawned = false;
+        }
+    }
+
+    fn description(&self) -> SpawnerDescription {
+        SpawnerDescription {
+            kind: "CSPTP".into(),
+            name: self.config.address.clone().into(),
+            desired_links: 1,
         }
     }
 }
