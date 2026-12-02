@@ -12,7 +12,7 @@ use std::{
 };
 
 use statime_base::{
-    ActiveLinkData, ClockId, Link, LinkId, SourceType, StdController, TAI, Timestamp,
+    ActiveLinkData, ClockId, Link, LinkId, SourceType, StdController, TAI, TimeSnapshot, Timestamp,
 };
 #[cfg(target_os = "linux")]
 use statime_csptp::CsptpConfig;
@@ -284,7 +284,7 @@ impl SystemManagers {
     }
 }
 
-impl<TimeController: StdController + Sync + Send> System<TimeController> {
+impl<TimeController: StdController + Send + Sync> System<TimeController> {
     pub fn new(
         system_clock: NtpClockWrapper,
         controller: TimeController,
@@ -544,6 +544,14 @@ impl<TimeController: StdController + Sync + Send> System<TimeController> {
                 }
             })
             .collect()
+    }
+
+    pub fn clocks(&self) -> HashMap<String, TimeSnapshot> {
+        let mut clocks = HashMap::new();
+        if let Ok(snapshot) = self.controller.clock_snapshot(self.system_clock_id) {
+            self.clocks().insert("system".into(), snapshot);
+        }
+        clocks
     }
 
     pub async fn add_server<F: AsyncFnOnce(NtpClockWrapper, &SystemManagers) -> JoinHandle<()>>(

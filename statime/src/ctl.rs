@@ -421,8 +421,8 @@ async fn print_spawners(observe_socket: PathBuf) -> Result<ExitCode, std::io::Er
 
 #[cfg(test)]
 mod tests {
-    use std::os::unix::prelude::PermissionsExt;
     use std::path::Path;
+    use std::{collections::HashMap, os::unix::prelude::PermissionsExt};
 
     use statime_ntp::SystemSnapshot;
 
@@ -473,6 +473,7 @@ mod tests {
             sources: vec![],
             servers: vec![],
             spawners: vec![],
+            clocks: HashMap::new(),
         };
         let result = write_socket_helper(Format::Plain, value).await?;
 
@@ -492,6 +493,7 @@ mod tests {
             sources: vec![],
             servers: vec![],
             spawners: vec![],
+            clocks: HashMap::new(),
         };
         let result = write_socket_helper(Format::Prometheus, value).await?;
 

@@ -5,7 +5,7 @@ use crate::daemon::system::System;
 use super::server::ServerStats;
 use super::sockets::create_unix_socket_with_permissions;
 use libc::{ECONNABORTED, EMFILE, ENFILE, ENOBUFS, ENOMEM};
-use statime_base::{Clock, LinkId, StdController, TAI, Timestamp};
+use statime_base::{Clock, LinkId, StdController, TAI, TimeSnapshot, Timestamp};
 use statime_ntp::{ClockId, ObservableSourceState, SystemSnapshot};
 use std::borrow::Cow;
 use std::collections::HashMap;
@@ -27,6 +27,7 @@ pub struct ObservableState {
     pub sources: Vec<ObservableSourceState>,
     pub servers: Vec<ObservableServerState>,
     pub spawners: Vec<ObservableSpawnerState>,
+    pub clocks: HashMap<String, TimeSnapshot>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -130,11 +131,16 @@ where
     )
 }
 
-async fn observer<C: 'static + Clock<TAI> + Send, TimeController: StdController + Send + Sync>(
+async fn observer<
+    C: 'static + Clock<TAI> + Send,
+    TimeController: StdController + Send + Sync + 'static,
+>(
     config: ObservabilityConfig,
     system: Arc<System<TimeController>>,
     clock: C,
-) -> std::io::Result<()> where
+) -> std::io::Result<()>
+where
+    Arc<System<TimeController>>: Send,
 {
     let start_time = Instant::now();
     let timeout = std::time::Duration::from_millis(500);
@@ -177,9 +183,9 @@ async fn observer<C: 'static + Clock<TAI> + Send, TimeController: StdController 
             }
         };
 
-        let spawners = system.spawners();
-        let now = clock.now().expect("Unable to get current time");
-        let fut = async move { handle_connection(&mut stream, start_time, spawners, now).await };
+        let clock = clock.clone();
+        let system = system.clone();
+        let fut = async move { handle_connection(&mut stream, start_time, clock, system).await };
 
         tokio::spawn(async move {
             match tokio::time::timeout(timeout, fut).await {
@@ -192,18 +198,25 @@ async fn observer<C: 'static + Clock<TAI> + Send, TimeController: StdController 
     }
 }
 
-async fn handle_connection(
+async fn handle_connection<
+    C: 'static + Clock<TAI> + Send,
+    TimeController: StdController + Send + Sync,
+>(
     stream: &mut (impl tokio::io::AsyncWrite + Unpin),
     start_time: Instant,
-    spawners: Vec<ObservableSpawnerState>,
-    now: Timestamp<TAI>,
+    clock: C,
+    system: Arc<System<TimeController>>,
 ) -> std::io::Result<()> {
     let observe = ObservableState {
-        program: ProgramData::with_dynamics(start_time.elapsed().as_secs_f64(), now),
+        program: ProgramData::with_dynamics(
+            start_time.elapsed().as_secs_f64(),
+            clock.now().expect("Unable to get current time"),
+        ),
         sources: Vec::new(),
         system: SystemSnapshot::default(),
         servers: Vec::new(),
-        spawners,
+        spawners: system.spawners(),
+        clocks: system.clocks(),
     };
     super::sockets::write_json(stream, &observe).await?;
 
