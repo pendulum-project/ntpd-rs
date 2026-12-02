@@ -490,7 +490,8 @@ impl<TimeController: StdController + Sync + Send> System<TimeController> {
                                     .link
                                     .measured_offset()
                                     .unwrap_or(statime_base::Duration::ZERO),
-                                delay: driven_link.link.estimated_delay().unwrap_or(None),
+                                delay: driven_link.link.estimated_delay().unwrap_or_default(),
+                                active: driven_link.link.active().unwrap_or_default(),
                             })
                         } else {
                             None

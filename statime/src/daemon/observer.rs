@@ -93,6 +93,7 @@ pub struct ObservableDrivenLink {
     pub source_type: String,
     pub offset: statime_base::Duration,
     pub delay: Option<statime_base::Duration>,
+    pub active: bool,
 }
 
 #[instrument(level = tracing::Level::ERROR, skip_all, name = "Observer", fields(path = debug(config.observation_path.clone())))]
