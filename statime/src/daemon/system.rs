@@ -531,6 +531,10 @@ impl<TimeController: StdController + Sync + Send> System<TimeController> {
                                     active: driven_link.link.active().unwrap_or_default(),
                                     last_request: description.last_request,
                                     request_interval: description.request_interval,
+                                    last_measurement: driven_link
+                                        .link
+                                        .time_of_last_measurement()
+                                        .unwrap_or_default(),
                                 })
                             } else {
                                 None

@@ -138,6 +138,7 @@ impl OffsetWindow {
 pub struct LinkInfo {
     id: LinkId,
     active: bool,
+    time_of_last_measurement: Option<Timestamp<TAI>>,
     link_state: LinkState,
     desired_poll_interval: Duration,
     external_link_state: Option<ExternalLinkState>,
@@ -416,6 +417,8 @@ impl<Storage: KalmanStorageBase> LinkFilter<Storage> {
         system_clock: ClockId,
     ) -> Result<Self, AlgoError> {
         let link = self.links.find_by_id_mut(direction.link_id())?;
+
+        link.time_of_last_measurement = Some(self.estimation_state.current_time());
 
         link.link_state.measurement(
             direction.direction(),
@@ -751,6 +754,7 @@ impl<Storage: KalmanStorageBase> LinkFilter<Storage> {
                 link_noise_estimator: LinkNoiseEstimator::new(id),
                 tracked_config,
             },
+            time_of_last_measurement: None,
             desired_poll_interval: Duration::ZERO,
             external_link_state: if is_internal {
                 None
@@ -808,6 +812,7 @@ impl<Storage: KalmanStorageBase> LinkFilter<Storage> {
             active: is_internal,
             link_state: LinkState::Untracked,
             desired_poll_interval: Duration::ZERO,
+            time_of_last_measurement: None,
             external_link_state: if is_internal {
                 None
             } else {
@@ -902,6 +907,14 @@ impl<Storage: KalmanStorageBase> LinkFilter<Storage> {
         } else {
             Err(AlgoError::LinkNotExternal(id))
         }
+    }
+
+    pub fn link_time_of_last_measurement(
+        &self,
+        id: LinkId,
+    ) -> Result<Option<Timestamp<TAI>>, AlgoError> {
+        let link = self.links.find_by_id(id)?;
+        Ok(link.time_of_last_measurement)
     }
 
     fn find_external_consensus_window(&self, config: &ControllerConfig) -> Option<OffsetWindow> {
