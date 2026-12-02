@@ -6,7 +6,9 @@ use statime_ntp::{ClockId, ObservableSourceState};
 use tokio::sync::mpsc;
 use tracing::{Instrument, Span, debug, error, instrument, warn};
 
-use crate::daemon::{clock::utc_to_tai, spawn::LinkTerminationReason};
+use crate::daemon::{clock::utc_to_tai, spawn::LinkTerminationReason, system::LinkDriverHandle};
+
+use super::system::LinkDriverDescription;
 
 #[derive(Debug, PartialEq, Clone)]
 pub struct PpsSourceConfig {
@@ -102,7 +104,13 @@ impl<Controller: Link + Send + 'static> PpsSourceTask<Controller> {
     pub fn spawn(
         source: Controller,
         config: PpsSourceConfig,
-    ) -> tokio::task::JoinHandle<LinkTerminationReason> {
+    ) -> (
+        Box<dyn LinkDriverHandle>,
+        tokio::task::JoinHandle<LinkTerminationReason>,
+    ) {
+        let handle = Box::new(PpsDriverHandle {
+            name: config.path.to_string_lossy().into_owned(),
+        });
         let pps = match PpsDevice::new(config.path.clone()) {
             Ok(pps) => pps,
             Err(e) => {
@@ -110,7 +118,10 @@ impl<Controller: Link + Send + 'static> PpsSourceTask<Controller> {
                     "Could not open pps device at {}, permanently disabling this source: {e}",
                     config.path.display()
                 );
-                return tokio::spawn(async { LinkTerminationReason::MustDemobilize });
+                return (
+                    handle,
+                    tokio::spawn(async { LinkTerminationReason::MustDemobilize }),
+                );
             }
         };
         let cap = match pps.get_cap() {
@@ -120,7 +131,10 @@ impl<Controller: Link + Send + 'static> PpsSourceTask<Controller> {
                     "Could not query pps device at {} for its capabilities, permanently disabling this source: {e}",
                     config.path.display()
                 );
-                return tokio::spawn(async { LinkTerminationReason::MustDemobilize });
+                return (
+                    handle,
+                    tokio::spawn(async { LinkTerminationReason::MustDemobilize }),
+                );
             }
         };
         assert!(
@@ -136,19 +150,37 @@ impl<Controller: Link + Send + 'static> PpsSourceTask<Controller> {
             process.run();
         });
 
-        tokio::spawn(
-            (async move {
-                let mut process = PpsSourceTask {
-                    source,
-                    fetch_receiver,
-                    config,
-                };
+        (
+            handle,
+            tokio::spawn(
+                (async move {
+                    let mut process = PpsSourceTask {
+                        source,
+                        fetch_receiver,
+                        config,
+                    };
 
-                process.run().await;
+                    process.run().await;
 
-                LinkTerminationReason::Failed
-            })
-            .instrument(Span::current()),
+                    LinkTerminationReason::Failed
+                })
+                .instrument(Span::current()),
+            ),
         )
+    }
+}
+
+struct PpsDriverHandle {
+    name: String,
+}
+
+impl LinkDriverHandle for PpsDriverHandle {
+    fn description(&self) -> LinkDriverDescription {
+        LinkDriverDescription {
+            name: self.name.clone().into(),
+            network_address: None,
+            last_request: None,
+            request_interval: None,
+        }
     }
 }

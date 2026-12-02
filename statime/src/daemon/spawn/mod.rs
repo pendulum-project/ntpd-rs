@@ -23,7 +23,11 @@ use tracing::warn;
 use crate::daemon::config::CsptpSourceConfig;
 #[cfg(feature = "pps")]
 use crate::daemon::config::PpsSourceConfig;
-use crate::daemon::{clock::NtpClockWrapper, config::NetworkAddress, system::SystemManagers};
+use crate::daemon::{
+    clock::NtpClockWrapper,
+    config::NetworkAddress,
+    system::{LinkDriverHandle, SystemManagers},
+};
 
 #[cfg(target_os = "linux")]
 pub mod csptp;
@@ -94,7 +98,7 @@ pub type SourceCreator<LinkController> = Box<
             LinkController,
             NtpClockWrapper,
             &SystemManagers,
-        ) -> JoinHandle<LinkTerminationReason>
+        ) -> (Box<dyn LinkDriverHandle>, JoinHandle<LinkTerminationReason>)
         + Send
         + 'static,
 >;

@@ -14,6 +14,7 @@ use crate::daemon::spawn::{
     CreationParameters, LinkTerminationReason, NormalizedAddress, NtpAddress, SpawnFailureReason,
     SpawnerDescription, resolve_single_ntp_server,
 };
+use crate::daemon::system::DummyDriverHandle;
 
 use super::{ClockId, Spawner, SpawnerId};
 
@@ -123,9 +124,12 @@ where
                                         // Failing here is extremely unusual, being a bit spammy is not
                                         // that problematic as this really should never happen.
                                         warn!("Could not open PTP networking: {e}");
-                                        return tokio::spawn(async {
-                                            LinkTerminationReason::NetworkIssue
-                                        });
+                                        return (
+                                            Box::new(DummyDriverHandle),
+                                            tokio::spawn(async {
+                                                LinkTerminationReason::NetworkIssue
+                                            }),
+                                        );
                                     }
                                 };
 
@@ -146,9 +150,12 @@ where
                                         // Failing here is extremely unusual, being a bit spammy is not
                                         // that problematic as this really should never happen.
                                         warn!("Could not open PTP networking: {e}");
-                                        return tokio::spawn(async {
-                                            LinkTerminationReason::NetworkIssue
-                                        });
+                                        return (
+                                            Box::new(DummyDriverHandle),
+                                            tokio::spawn(async {
+                                                LinkTerminationReason::NetworkIssue
+                                            }),
+                                        );
                                     }
                                 };
 

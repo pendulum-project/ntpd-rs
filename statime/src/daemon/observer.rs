@@ -95,9 +95,13 @@ pub struct ObservableSpawnerState {
 pub struct ObservableDrivenLink {
     pub link_id: LinkId,
     pub source_type: String,
+    pub name: Cow<'static, str>,
+    pub network_address: Option<Cow<'static, str>>,
     pub offset: statime_base::Duration,
     pub delay: Option<statime_base::Duration>,
     pub active: bool,
+    pub last_request: Option<Timestamp<TAI>>,
+    pub request_interval: Option<core::time::Duration>,
 }
 
 #[instrument(level = tracing::Level::ERROR, skip_all, name = "Observer", fields(path = debug(config.observation_path.clone())))]
