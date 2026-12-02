@@ -16,7 +16,7 @@ use statime_base::{
 };
 #[cfg(target_os = "linux")]
 use statime_csptp::CsptpConfig;
-use statime_ntp::{KeySet, NtpConfig, NtpManager};
+use statime_ntp::{KeySet, NtpConfig, NtpManager, NtpSnapshot};
 use tokio::{
     task::JoinHandle,
     time::{Instant, Sleep},
@@ -552,6 +552,10 @@ impl<TimeController: StdController + Send + Sync> System<TimeController> {
             self.clocks().insert("system".into(), snapshot);
         }
         clocks
+    }
+
+    pub fn ntp_state(&self) -> NtpSnapshot {
+        self.managers.ntp_manager.observe()
     }
 
     pub async fn add_server<F: AsyncFnOnce(NtpClockWrapper, &SystemManagers) -> JoinHandle<()>>(
