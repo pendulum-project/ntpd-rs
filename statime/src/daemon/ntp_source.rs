@@ -1,5 +1,10 @@
 use std::{
-    collections::HashMap, future::Future, marker::PhantomData, net::SocketAddr, pin::Pin, sync::Arc,
+    collections::HashMap,
+    future::Future,
+    marker::PhantomData,
+    net::SocketAddr,
+    pin::Pin,
+    sync::{Arc, Mutex},
 };
 
 use statime_base::{Clock, Link, LinkId, TAI, Timestamp};
@@ -14,7 +19,10 @@ use tracing::{Instrument, Span, debug, error, instrument, warn};
 
 use tokio::time::{Instant, Sleep};
 
-use crate::daemon::spawn::LinkTerminationReason;
+use crate::daemon::{
+    spawn::LinkTerminationReason,
+    system::{LinkDriverDescription, LinkDriverHandle},
+};
 
 use super::exitcode;
 
@@ -55,6 +63,9 @@ pub(crate) struct SourceTask<C: 'static + Clock<TAI> + Send, Controller: Link, T
     // actual origin timestamp ourselves.
     /// Timestamp of the last packet that we sent
     last_send_timestamp: Option<Timestamp<TAI>>,
+
+    // State for observability
+    state: Arc<Mutex<NtpDriverState>>,
 }
 
 #[derive(Debug)]
@@ -148,6 +159,7 @@ where
                             }
                             Ok(ts) => {
                                 self.last_send_timestamp = Some(ts);
+                                self.state.lock().unwrap().last_request = Some(ts);
                             }
                         }
 
@@ -175,6 +187,7 @@ where
                         }
                     }
                     statime_ntp::NtpSourceAction::SetTimer(timeout) => {
+                        self.state.lock().unwrap().request_interval = Some(timeout);
                         if let Some(deadline) = Instant::now().checked_add(timeout) {
                             // If it overflows, it is so far in the future we may as well not set the timer.
                             poll_wait.as_mut().reset(deadline);
@@ -204,43 +217,57 @@ where
         clock: C,
         source: NtpSource<Controller>,
         initial_actions: NtpSourceActionIterator,
-    ) -> tokio::task::JoinHandle<LinkTerminationReason> {
-        tokio::spawn(
-            (async move {
-                let poll_wait = tokio::time::sleep(std::time::Duration::default());
-                tokio::pin!(poll_wait);
+    ) -> (
+        Box<dyn LinkDriverHandle>,
+        tokio::task::JoinHandle<LinkTerminationReason>,
+    ) {
+        let state: Arc<Mutex<NtpDriverState>> = Arc::default();
+        let handle = Box::new(NtpDriverHandle {
+            state: state.clone(),
+            name: name.clone(),
+            network_address: source_addr.to_string(),
+        });
+        (
+            handle,
+            tokio::spawn(
+                (async move {
+                    let poll_wait = tokio::time::sleep(std::time::Duration::default());
+                    tokio::pin!(poll_wait);
 
-                for action in initial_actions {
-                    match action {
-                        statime_ntp::NtpSourceAction::Send(_) => {
-                            unreachable!("Should not be sending messages from startup")
-                        }
-                        statime_ntp::NtpSourceAction::SetTimer(timeout) => {
-                            poll_wait.as_mut().reset(Instant::now() + timeout);
-                        }
-                        statime_ntp::NtpSourceAction::Reset => {
-                            unreachable!("Should not be resetting from startup")
-                        }
-                        statime_ntp::NtpSourceAction::Demobilize => {
-                            todo!("Should not be demobilizing from startup")
+                    for action in initial_actions {
+                        match action {
+                            statime_ntp::NtpSourceAction::Send(_) => {
+                                unreachable!("Should not be sending messages from startup")
+                            }
+                            statime_ntp::NtpSourceAction::SetTimer(timeout) => {
+                                state.lock().unwrap().request_interval = Some(timeout);
+                                poll_wait.as_mut().reset(Instant::now() + timeout);
+                            }
+                            statime_ntp::NtpSourceAction::Reset => {
+                                unreachable!("Should not be resetting from startup")
+                            }
+                            statime_ntp::NtpSourceAction::Demobilize => {
+                                todo!("Should not be demobilizing from startup")
+                            }
                         }
                     }
-                }
 
-                let mut process = SourceTask {
-                    _wait: PhantomData,
-                    link_id,
-                    name,
-                    clock,
-                    source_addr,
-                    socket: None,
-                    source,
-                    last_send_timestamp: None,
-                };
+                    let mut process = SourceTask {
+                        _wait: PhantomData,
+                        state,
+                        link_id,
+                        name,
+                        clock,
+                        source_addr,
+                        socket: None,
+                        source,
+                        last_send_timestamp: None,
+                    };
 
-                process.run(poll_wait).await
-            })
-            .instrument(Span::current()),
+                    process.run(poll_wait).await
+                })
+                .instrument(Span::current()),
+            ),
         )
     }
 }
@@ -297,6 +324,30 @@ fn accept_packet<'a, C: Clock<TAI>>(
                 }
                 _ => AcceptResult::Ignore,
             }
+        }
+    }
+}
+
+#[derive(Default)]
+struct NtpDriverState {
+    last_request: Option<Timestamp<TAI>>,
+    request_interval: Option<core::time::Duration>,
+}
+
+struct NtpDriverHandle {
+    state: Arc<Mutex<NtpDriverState>>,
+    name: String,
+    network_address: String,
+}
+
+impl LinkDriverHandle for NtpDriverHandle {
+    fn description(&self) -> LinkDriverDescription {
+        let state = self.state.lock().unwrap();
+        LinkDriverDescription {
+            name: self.name.clone().into(),
+            network_address: Some(self.network_address.clone().into()),
+            last_request: state.last_request,
+            request_interval: state.request_interval,
         }
     }
 }
@@ -519,6 +570,7 @@ mod tests {
 
         let process = SourceTask {
             _wait: PhantomData,
+            state: Arc::default(),
             link_id,
             name: "test".into(),
             clock: TestClock {},

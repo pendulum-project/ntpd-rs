@@ -217,7 +217,7 @@ mod tests {
         )
         .unwrap();
 
-        let handle = (params.creator)(
+        let (_, handle) = (params.creator)(
             Arc::new(link),
             NtpClockWrapper::new_utc(UnixClock::CLOCK_REALTIME),
             &managers,
@@ -264,7 +264,7 @@ mod tests {
         .unwrap();
         let link_id = link.id();
 
-        let handle = (params.creator)(
+        let (_, handle) = (params.creator)(
             Arc::new(link),
             NtpClockWrapper::new_utc(UnixClock::CLOCK_REALTIME),
             &managers,
@@ -298,7 +298,7 @@ mod tests {
         )
         .unwrap();
 
-        let handle = (params.creator)(
+        let (_, handle) = (params.creator)(
             Arc::new(link),
             NtpClockWrapper::new_utc(UnixClock::CLOCK_REALTIME),
             &managers,
@@ -348,7 +348,7 @@ mod tests {
         .unwrap();
         let link_id = link.id();
 
-        let handle = (params.creator)(
+        let (_, handle) = (params.creator)(
             Arc::new(link),
             NtpClockWrapper::new_utc(UnixClock::CLOCK_REALTIME),
             &managers,

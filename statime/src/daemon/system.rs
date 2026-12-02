@@ -1,16 +1,19 @@
-#[cfg(target_os = "linux")]
 use std::{
-    cell::OnceCell,
-    net::{Ipv4Addr, Ipv6Addr},
-};
-use std::{
+    borrow::Cow,
     collections::HashMap,
     pin::Pin,
     sync::{Arc, Mutex, RwLock, atomic::AtomicU64},
     task::{Context, Poll, Waker},
 };
+#[cfg(target_os = "linux")]
+use std::{
+    cell::OnceCell,
+    net::{Ipv4Addr, Ipv6Addr},
+};
 
-use statime_base::{ActiveLinkData, ClockId, Link, LinkId, SourceType, StdController};
+use statime_base::{
+    ActiveLinkData, ClockId, Link, LinkId, SourceType, StdController, TAI, Timestamp,
+};
 #[cfg(target_os = "linux")]
 use statime_csptp::CsptpConfig;
 use statime_ntp::{KeySet, NtpConfig, NtpManager};
@@ -28,6 +31,30 @@ use crate::daemon::{
         TrySpawnFuture,
     },
 };
+
+pub struct LinkDriverDescription {
+    pub name: Cow<'static, str>,
+    pub network_address: Option<Cow<'static, str>>,
+    pub last_request: Option<Timestamp<TAI>>,
+    pub request_interval: Option<std::time::Duration>,
+}
+
+pub trait LinkDriverHandle: Send + 'static {
+    fn description(&self) -> LinkDriverDescription;
+}
+
+pub struct DummyDriverHandle;
+
+impl LinkDriverHandle for DummyDriverHandle {
+    fn description(&self) -> LinkDriverDescription {
+        LinkDriverDescription {
+            name: "".into(),
+            network_address: None,
+            last_request: None,
+            request_interval: None,
+        }
+    }
+}
 
 pub struct SystemConfig {
     pub minimum_retry_timeout: std::time::Duration,
@@ -89,6 +116,7 @@ impl<TimeController: StdController> Default for SystemState<TimeController> {
 struct LinkData<Link> {
     spawner: SpawnerId,
     stype: SourceType,
+    driver: Box<dyn LinkDriverHandle>,
     task: JoinHandle<LinkTerminationReason>,
     link: Arc<Link>,
 }
@@ -364,7 +392,7 @@ impl<TimeController: StdController + Sync + Send> System<TimeController> {
                             }
                         };
                         let link_id = link.id();
-                        let driven_link = (parameters.creator)(
+                        let (driver, driven_link) = (parameters.creator)(
                             link.clone(),
                             self.system_clock.clone(),
                             &self.managers,
@@ -375,6 +403,7 @@ impl<TimeController: StdController + Sync + Send> System<TimeController> {
                             LinkData {
                                 spawner: spawner_id,
                                 stype: parameters.stype,
+                                driver,
                                 task: driven_link,
                                 link,
                             },
@@ -488,15 +517,20 @@ impl<TimeController: StdController + Sync + Send> System<TimeController> {
                         .iter()
                         .filter_map(|(link_id, driven_link)| {
                             if driven_link.spawner == *id {
+                                let description = driven_link.driver.description();
                                 Some(ObservableDrivenLink {
                                     link_id: *link_id,
                                     source_type: driven_link.stype.to_string(),
+                                    name: description.name,
+                                    network_address: description.network_address,
                                     offset: driven_link
                                         .link
                                         .measured_offset()
                                         .unwrap_or(statime_base::Duration::ZERO),
                                     delay: driven_link.link.estimated_delay().unwrap_or_default(),
                                     active: driven_link.link.active().unwrap_or_default(),
+                                    last_request: description.last_request,
+                                    request_interval: description.request_interval,
                                 })
                             } else {
                                 None

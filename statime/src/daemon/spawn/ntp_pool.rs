@@ -239,7 +239,7 @@ mod tests {
         )
         .unwrap();
 
-        let handle1 = (params.creator)(
+        let (observer1, handle1) = (params.creator)(
             Arc::new(link),
             NtpClockWrapper::new_utc(UnixClock::CLOCK_REALTIME),
             &managers,
@@ -262,7 +262,7 @@ mod tests {
         )
         .unwrap();
 
-        let handle2 = (params.creator)(
+        let (observer2, handle2) = (params.creator)(
             Arc::new(link),
             NtpClockWrapper::new_utc(UnixClock::CLOCK_REALTIME),
             &managers,
@@ -272,7 +272,10 @@ mod tests {
             &pool
         ));
 
-        //FIXME: Check the sources are disjunct once we have sufficient observability for that.
+        assert_ne!(
+            observer1.description().network_address,
+            observer2.description().network_address
+        );
 
         handle1.abort();
         handle2.abort();
@@ -313,7 +316,7 @@ mod tests {
         )
         .unwrap();
 
-        let handle1 = (params.creator)(
+        let (_, handle1) = (params.creator)(
             Arc::new(link),
             NtpClockWrapper::new_utc(UnixClock::CLOCK_REALTIME),
             &managers,
@@ -336,7 +339,7 @@ mod tests {
         )
         .unwrap();
 
-        let handle2 = (params.creator)(
+        let (_, handle2) = (params.creator)(
             Arc::new(link),
             NtpClockWrapper::new_utc(UnixClock::CLOCK_REALTIME),
             &managers,
@@ -392,7 +395,7 @@ mod tests {
         .unwrap();
         let id_1 = link.id();
 
-        let handle1 = (params.creator)(
+        let (_, handle1) = (params.creator)(
             Arc::new(link),
             NtpClockWrapper::new_utc(UnixClock::CLOCK_REALTIME),
             &managers,
@@ -415,7 +418,7 @@ mod tests {
         )
         .unwrap();
 
-        let handle2 = (params.creator)(
+        let (_, handle2) = (params.creator)(
             Arc::new(link),
             NtpClockWrapper::new_utc(UnixClock::CLOCK_REALTIME),
             &managers,
@@ -449,7 +452,7 @@ mod tests {
         )
         .unwrap();
 
-        let handle3 = (params.creator)(
+        let (_, handle3) = (params.creator)(
             Arc::new(link),
             NtpClockWrapper::new_utc(UnixClock::CLOCK_REALTIME),
             &managers,

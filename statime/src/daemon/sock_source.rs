@@ -10,6 +10,9 @@ use tokio::net::UnixDatagram;
 
 use crate::daemon::exitcode;
 use crate::daemon::spawn::LinkTerminationReason;
+use crate::daemon::system::LinkDriverHandle;
+
+use super::system::LinkDriverDescription;
 
 #[derive(Debug, PartialEq, Clone)]
 pub struct SockSourceConfig {
@@ -175,7 +178,13 @@ where
         clock: C,
         source: Controller,
         config: SockSourceConfig,
-    ) -> tokio::task::JoinHandle<LinkTerminationReason> {
+    ) -> (
+        Box<dyn LinkDriverHandle>,
+        tokio::task::JoinHandle<LinkTerminationReason>,
+    ) {
+        let handle = Box::new(SockDriverHandle {
+            name: config.path.to_string_lossy().into_owned(),
+        });
         let socket = match create_socket(&config.path) {
             Ok(socket) => socket,
             Err(e) => {
@@ -183,24 +192,45 @@ where
                     "Could not open socket source at {}, permanently disabling this source: {e}",
                     config.path.display()
                 );
-                return tokio::spawn(async { LinkTerminationReason::MustDemobilize });
+                return (
+                    handle,
+                    tokio::spawn(async { LinkTerminationReason::MustDemobilize }),
+                );
             }
         };
-        tokio::spawn(
-            (async move {
-                let mut process = SockSourceTask {
-                    socket,
-                    clock,
-                    source,
-                    config,
-                };
+        (
+            handle,
+            tokio::spawn(
+                (async move {
+                    let mut process = SockSourceTask {
+                        socket,
+                        clock,
+                        source,
+                        config,
+                    };
 
-                process.run().await;
+                    process.run().await;
 
-                LinkTerminationReason::Failed
-            })
-            .instrument(Span::current()),
+                    LinkTerminationReason::Failed
+                })
+                .instrument(Span::current()),
+            ),
         )
+    }
+}
+
+struct SockDriverHandle {
+    name: String,
+}
+
+impl LinkDriverHandle for SockDriverHandle {
+    fn description(&self) -> LinkDriverDescription {
+        LinkDriverDescription {
+            name: self.name.clone().into(),
+            network_address: None,
+            last_request: None,
+            request_interval: None,
+        }
     }
 }
 
@@ -337,7 +367,7 @@ mod tests {
         let socket_path = std::env::temp_dir().join(format!("ntp-test-stream-{}", alloc_port()));
         let _socket = create_socket(&socket_path).unwrap(); // should be overwritten by SockSource's own socket
 
-        let handle = SockSourceTask::spawn(
+        let (_, handle) = SockSourceTask::spawn(
             clock,
             TestController(
                 LinkId::new(statime_base::ClockId::new(), statime_base::ClockId::new()).unwrap(),
