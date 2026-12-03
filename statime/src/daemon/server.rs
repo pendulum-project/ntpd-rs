@@ -1,11 +1,4 @@
-use std::{
-    net::SocketAddr,
-    sync::{
-        Arc,
-        atomic::{AtomicU64, Ordering},
-    },
-    time::Duration,
-};
+use std::{net::SocketAddr, sync::Arc, time::Duration};
 
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use statime_base::{Clock, TAI};
@@ -17,7 +10,7 @@ use timestamped_socket::socket::{RecvResult, open_ip};
 use tokio::task::JoinHandle;
 use tracing::{Instrument, Span, debug, instrument, warn};
 
-use crate::daemon::system::ServerHandle;
+use crate::daemon::{system::ServerHandle, util::Counter};
 
 use super::observer::ObservableServerState;
 
@@ -118,21 +111,6 @@ impl ServerStatHandler for ServerStats {
                 _ => { /* counted above */ }
             }
         }
-    }
-}
-
-#[derive(Debug, Default)]
-pub struct Counter {
-    value: AtomicU64,
-}
-
-impl Counter {
-    fn inc(&self) {
-        self.value.fetch_add(1, Ordering::Relaxed);
-    }
-
-    pub fn get(&self) -> u64 {
-        self.value.load(Ordering::Relaxed)
     }
 }
 
