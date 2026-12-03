@@ -17,7 +17,7 @@ use syn::{
 pub fn derive_configurable(input: TokenStream) -> TokenStream {
     let input = parse_macro_input!(input as DeriveInput);
 
-    match expand(input) {
+    match expand(&input) {
         Ok(tokens) => tokens.into(),
         Err(error) => error.to_compile_error().into(),
     }
@@ -57,10 +57,10 @@ struct Field {
     default: Option<Expr>,
 }
 
-fn expand(input: DeriveInput) -> syn::Result<TokenStream2> {
+fn expand(input: &DeriveInput) -> syn::Result<TokenStream2> {
     match &input.data {
-        Data::Struct(data) => expand_struct(&input, data),
-        Data::Enum(data) => expand_enum(&input, data),
+        Data::Struct(data) => expand_struct(input, data),
+        Data::Enum(data) => expand_enum(input, data),
         Data::Union(_) => Err(syn::Error::new(
             input.span(),
             "only structs and enums can be configurable",
