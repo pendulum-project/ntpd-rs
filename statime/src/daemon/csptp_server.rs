@@ -4,11 +4,23 @@ use statime_csptp::{CsptpManager, InternalState, ServerRecvResult, ServerSocket,
 use statime_netptp::{NetworkManager, OpenSocket, PtpAddressFamily};
 use tokio::task::JoinHandle;
 
+use crate::daemon::system::ServerHandle;
+
+use super::observer::ObservableServerState;
+
 #[cfg(target_os = "linux")]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CsptpServerConfig {}
 
 struct ServerSocketWrapper<A: PtpAddressFamily>(OpenSocket<A>);
+
+struct CsptpServerHandle {}
+
+impl ServerHandle for CsptpServerHandle {
+    fn observe(&self) -> ObservableServerState {
+        ObservableServerState::Csptp {}
+    }
+}
 
 impl<A: PtpAddressFamily> ServerSocket for ServerSocketWrapper<A> {
     type Addr = A;
@@ -66,12 +78,15 @@ impl CsptpServerTask {
         csptp_manager: &'static CsptpManager<RwLock<InternalState>>,
         network: NetworkManager<A>,
         _config: CsptpServerConfig,
-    ) -> JoinHandle<()> {
-        tokio::spawn(async move {
-            let interface = network.open_general();
-            let socket = interface.listen_socket();
-            tracing::warn!("Spawned server");
-            serve(ServerSocketWrapper(socket), pending(), csptp_manager).await;
-        })
+    ) -> (Box<dyn ServerHandle>, JoinHandle<()>) {
+        (
+            Box::new(CsptpServerHandle {}),
+            tokio::spawn(async move {
+                let interface = network.open_general();
+                let socket = interface.listen_socket();
+                tracing::warn!("Spawned server");
+                serve(ServerSocketWrapper(socket), pending(), csptp_manager).await;
+            }),
+        )
     }
 }

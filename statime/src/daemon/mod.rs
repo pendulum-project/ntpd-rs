@@ -257,7 +257,6 @@ fn run(options: &NtpDaemonOptions) -> Result<(), Box<dyn Error>> {
         }
 
         for server in &config.servers {
-            #[expect(clippy::async_yields_async, reason = "Server spawning needs to be async to deal with loading the keyset on demand, but also must yield a joinhandle which is awaitable.")]
             match server {
                 config::ServerConfig::Ntp(server_config) => {
                     system
@@ -295,8 +294,10 @@ fn run(options: &NtpDaemonOptions) -> Result<(), Box<dyn Error>> {
                                 match managers.netptp_ipv4() {
                                     Ok(network) => CsptpServerTask::spawn(managers.csptp_manager(), network, csptp_server::CsptpServerConfig {  }),
                                     Err(e) => {
+                                        use crate::daemon::system::DummyServerHandle;
+
                                         warn!("Could not start CSPTP server because network is not openable: {e}");
-                                        tokio::spawn(async {})
+                                        (Box::new(DummyServerHandle) as Box<_>, tokio::spawn(async {}))
                                     }
                                 }
                             }
@@ -304,8 +305,10 @@ fn run(options: &NtpDaemonOptions) -> Result<(), Box<dyn Error>> {
                                 match managers.netptp_ipv6() {
                                     Ok(network) => CsptpServerTask::spawn(managers.csptp_manager(), network, csptp_server::CsptpServerConfig {  }),
                                     Err(e) => {
+                                        use crate::daemon::system::DummyServerHandle;
+
                                         warn!("Could not start CSPTP server because network is not openable: {e}");
-                                        tokio::spawn(async {})
+                                        (Box::new(DummyServerHandle) as Box<_>, tokio::spawn(async {}))
                                     }
                                 }
                             }
