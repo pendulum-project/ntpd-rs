@@ -2,7 +2,7 @@
 use std::sync::Mutex;
 use std::{
     borrow::Cow,
-    fmt,
+    fmt::{self, Display},
     future::Future,
     net::SocketAddr,
     ops::Deref,
@@ -56,6 +56,12 @@ impl SpawnerId {
 impl Default for SpawnerId {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+impl Display for SpawnerId {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}", self.0)
     }
 }
 
