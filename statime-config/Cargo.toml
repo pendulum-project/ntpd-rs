@@ -8,6 +8,8 @@ repository.workspace = true
 publish.workspace = true
 rust-version.workspace = true
 
+[lints]
+
 [dependencies]
 statime-base.workspace = true
 statime-config-derive.workspace = true

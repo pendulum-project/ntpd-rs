@@ -1,6 +1,8 @@
 //! Base types and traits for time management.
 #![no_std]
 
+use libm as _;
+
 mod algorithm;
 mod clock;
 mod identifiers;

@@ -42,6 +42,7 @@ struct NtpPoolSpawnerState {
     known_ips: Vec<SocketAddr>,
 }
 
+#[expect(clippy::empty_enums, reason = "MSRV does not support never type")]
 #[derive(Debug)]
 pub enum NtpPoolSpawnError {}
 
