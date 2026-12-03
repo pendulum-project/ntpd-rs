@@ -130,7 +130,7 @@ macro_rules! collect_some_sources {
 macro_rules! collect_servers {
     ($from: expr, |$ident: ident| $value: expr $(,)?) => {{
         let mut data = vec![];
-        for $ident in &$from.servers {
+        for $ident in &$from.old_servers {
             let labels = vec![("listen_address", format!("{}", $ident.address))];
             let value = $value;
             data.push(Measurement { labels, value })

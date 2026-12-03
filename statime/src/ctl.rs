@@ -267,7 +267,7 @@ async fn print_state(print: Format, observe_socket: PathBuf) -> Result<ExitCode,
         Format::Plain => {
             // Sort sources by address and then id (to deal with pools), servers just by address
             output.sources.sort_by_key(|s| (s.name.clone(), s.id));
-            output.servers.sort_by_key(|s| s.address);
+            output.old_servers.sort_by_key(|s| s.address);
             print_state_plain(&output);
         }
         Format::Prometheus => {
@@ -341,12 +341,12 @@ fn print_state_plain(output: &ObservableState) {
             );
         }
     }
-    if !output.servers.is_empty() {
+    if !output.old_servers.is_empty() {
         println!();
         println!();
         println!("Servers:");
     }
-    for server in &output.servers {
+    for server in &output.old_servers {
         println!();
         println!("{}", server.address,);
         println!("\tIgnored\t\t\t{}", server.stats.ignored_packets.get());
@@ -471,7 +471,7 @@ mod tests {
             program: ProgramData::default(),
             system: SystemSnapshot::default(),
             sources: vec![],
-            servers: vec![],
+            old_servers: vec![],
             spawners: vec![],
             clocks: HashMap::new(),
             global_ntp: NtpSnapshot::default(),
@@ -492,7 +492,7 @@ mod tests {
             program: ProgramData::default(),
             system: SystemSnapshot::default(),
             sources: vec![],
-            servers: vec![],
+            old_servers: vec![],
             spawners: vec![],
             clocks: HashMap::new(),
             global_ntp: NtpSnapshot::default(),

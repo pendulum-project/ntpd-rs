@@ -2,7 +2,6 @@ use crate::daemon::config::ObservabilityConfig;
 use crate::daemon::spawn::{Spawner, SpawnerId};
 use crate::daemon::system::System;
 
-use super::server::ServerStats;
 use super::sockets::create_unix_socket_with_permissions;
 use libc::{ECONNABORTED, EMFILE, ENFILE, ENOBUFS, ENOMEM};
 use statime_base::{Clock, LinkId, StdController, TAI, TimeSnapshot, Timestamp};
@@ -13,19 +12,20 @@ use std::convert::Into;
 use std::net::Ipv4Addr;
 use std::os::unix::fs::PermissionsExt;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 use std::{net::SocketAddr, time::Instant};
 use tokio::task::JoinHandle;
 use tracing::{Instrument, Span, debug, error, instrument, trace, warn};
 
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct ObservableState {
     pub program: ProgramData,
     pub system: SystemSnapshot,
     pub sources: Vec<ObservableSourceState>,
-    pub servers: Vec<ObservableServerState>,
+    pub old_servers: Vec<OldObservableServerState>,
     pub spawners: Vec<ObservableSpawnerState>,
     pub clocks: HashMap<String, TimeSnapshot>,
     pub global_ntp: NtpSnapshot,
@@ -66,15 +66,64 @@ impl Default for ProgramData {
 #[derive(Debug, Clone, Copy)]
 pub struct ServerData {}
 
+#[derive(Default, Debug, Clone, Serialize, Deserialize)]
+pub struct ServerStats {
+    pub received_packets: Counter,
+    pub accepted_packets: Counter,
+    pub denied_packets: Counter,
+    pub ignored_packets: Counter,
+    pub rate_limited_packets: Counter,
+    pub response_send_errors: Counter,
+    pub nts_received_packets: Counter,
+    pub nts_accepted_packets: Counter,
+    pub nts_denied_packets: Counter,
+    pub nts_rate_limited_packets: Counter,
+    pub nts_nak_packets: Counter,
+}
+
+#[derive(Debug, Clone, Default)]
+pub struct Counter {
+    value: Arc<AtomicU64>,
+}
+
+impl Counter {
+    fn inc(&self) {
+        self.value.fetch_add(1, Ordering::Relaxed);
+    }
+
+    pub fn get(&self) -> u64 {
+        self.value.as_ref().load(Ordering::Relaxed)
+    }
+}
+
+impl Serialize for Counter {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
+        serializer.serialize_u64(self.get())
+    }
+}
+
+impl<'de> Deserialize<'de> for Counter {
+    fn deserialize<D>(deserializer: D) -> Result<Counter, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        let value = Arc::new(Deserialize::deserialize(deserializer)?);
+        Ok(Counter { value })
+    }
+}
+
 #[derive(Debug, Serialize, Deserialize)]
-pub struct ObservableServerState {
+pub struct OldObservableServerState {
     pub address: SocketAddr,
     pub stats: ServerStats,
 }
 
-impl From<&ServerData> for ObservableServerState {
+impl From<&ServerData> for OldObservableServerState {
     fn from(data: &ServerData) -> Self {
-        ObservableServerState {
+        OldObservableServerState {
             address: SocketAddr::new(Ipv4Addr::LOCALHOST.into(), 123),
             stats: ServerStats::default(),
         }
@@ -215,7 +264,7 @@ async fn handle_connection<
         ),
         sources: Vec::new(),
         system: SystemSnapshot::default(),
-        servers: Vec::new(),
+        old_servers: Vec::new(),
         spawners: system.spawners(),
         clocks: system.clocks(),
         global_ntp: system.ntp_state(),
