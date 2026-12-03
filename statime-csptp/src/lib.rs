@@ -14,7 +14,10 @@ mod source;
 
 pub use manager::{CsptpConfig, CsptpManager};
 pub use platform::{InternalState, StateMutex};
-pub use server::{ServerRecvResult, ServerSocket, serve};
+pub use server::{
+    DummyStatHandler, ServerReason, ServerRecvResult, ServerResponse, ServerSocket,
+    ServerStatHandler, serve,
+};
 pub use source::{ClientRecvResult, ClientSocket, CsptpSource, CsptpSourceConfig};
 
 /// Observable CSPTP state

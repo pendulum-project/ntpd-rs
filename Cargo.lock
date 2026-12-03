@@ -1527,6 +1527,7 @@ dependencies = [
 name = "statime-csptp"
 version = "0.1.1"
 dependencies = [
+ "log",
  "rand 0.8.8",
  "statime-base",
  "statime-wire",
