@@ -549,7 +549,7 @@ impl<TimeController: StdController + Send + Sync> System<TimeController> {
     pub fn clocks(&self) -> HashMap<String, TimeSnapshot> {
         let mut clocks = HashMap::new();
         if let Ok(snapshot) = self.controller.clock_snapshot(self.system_clock_id) {
-            self.clocks().insert("system".into(), snapshot);
+            clocks.insert("system".into(), snapshot);
         }
         clocks
     }
