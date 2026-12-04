@@ -13,6 +13,7 @@ CRATES=(
     statime-netptp
     statime-wire
     statime-seccomp
+    statime-ntp
     clock-steering
     timestamped-socket
 )

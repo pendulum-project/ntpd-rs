@@ -1,7 +1,7 @@
 [package]
 name = "statime-csptp"
 description = "Experimental implementation of draft D.06 of the CSPTP protocol"
-version = "0.1.1"
+version = "0.2.0"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true

@@ -160,7 +160,7 @@ dependencies = [
 
 [[package]]
 name = "clock-steering"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "libc",
  "statime-base",
@@ -1043,7 +1043,7 @@ checksum = "4a6394b9e965e73d0a289ee54f589087e2c676aedf60885baf52c76b771e4958"
 
 [[package]]
 name = "pps-time"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "libc",
 ]
@@ -1486,7 +1486,7 @@ dependencies = [
 
 [[package]]
 name = "statime-algo"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "arrayvec",
  "libm",
@@ -1496,7 +1496,7 @@ dependencies = [
 
 [[package]]
 name = "statime-base"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "libm",
  "serde",
@@ -1504,7 +1504,7 @@ dependencies = [
 
 [[package]]
 name = "statime-config"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "libc",
  "serde",
@@ -1516,7 +1516,7 @@ dependencies = [
 
 [[package]]
 name = "statime-config-derive"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -1525,7 +1525,7 @@ dependencies = [
 
 [[package]]
 name = "statime-csptp"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "rand 0.8.8",
  "statime-base",
@@ -1534,7 +1534,7 @@ dependencies = [
 
 [[package]]
 name = "statime-netptp"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "statime-base",
  "timestamped-socket",
@@ -1566,14 +1566,14 @@ dependencies = [
 
 [[package]]
 name = "statime-seccomp"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cc",
 ]
 
 [[package]]
 name = "statime-wire"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "serde",
  "serde_test",
@@ -1696,7 +1696,7 @@ checksum = "9e1c906769ad99c88eaa54e728060edef082f8e358ff32030cb7c7d315e81109"
 
 [[package]]
 name = "timestamped-socket"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "libc",
  "serde",
