@@ -95,7 +95,7 @@ replaces = "time-daemon"
 name = "statime"
 # See: https://fedoraproject.org/wiki/Licensing:Main?rd=Licensing#Good_Licenses
 license = "MIT or ASL 2.0"
-version = "2.0.0~alpha.20261113" #MARKER: RPM-VERSION
+version = "2.0.0~alpha.20261204" #MARKER: RPM-VERSION
 assets = [
   { source = "target/release/statime-daemon", dest = "/usr/bin/statime-daemon", mode = "755" },
   { source = "target/release/statime", dest = "/usr/bin/statime", mode = "755" },

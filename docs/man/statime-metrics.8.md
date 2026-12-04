@@ -1,5 +1,5 @@
 <!-- ---
-title: STATIME-METRICS(8) Statime 2.0.0-alpha.20261113 | Statime
+title: STATIME-METRICS(8) Statime 2.0.0-alpha.20261204 | Statime
 --- -->
 
 # NAME

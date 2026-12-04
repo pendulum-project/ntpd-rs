@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.0.0-alpha.20261204]
+
+### Breaking
+- Renamed to Statime
+
+### Added
+- Reeanbled configuration validation
+- Added statime list command to list available sources.
+
+### Changed
+- Minor fixes for the new configuration
+- Updated man page of configuration for new format
+
 ## [2.0.0-alpha.20261113]
 
 ### Breaking
@@ -398,6 +411,7 @@ process.
 - Fixed a bug in peer dispersion calculation which resulted in overly
   pessimistic dispersion estimates.
 
+[2.0.0-alpha.20261204]: https://github.com/pendulum-project/ntpd-rs/compare/v2.0.0-alpha.20261113...v2.0.0-alpha.20261204
 [2.0.0-alpha.20261113]: https://github.com/pendulum-project/ntpd-rs/compare/v2.0.0-alpha.20260715...v2.0.0-alpha.20261113
 [2.0.0-alpha.20260715]: https://github.com/pendulum-project/ntpd-rs/compare/v1.9.0...v2.0.0-alpha.20260715
 [1.9.0]: https://github.com/pendulum-project/ntpd-rs/compare/v1.8.0...v1.9.0
