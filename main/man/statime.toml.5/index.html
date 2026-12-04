@@ -602,7 +602,7 @@
   <span class="md-ellipsis">
     
   
-    Hardening ntpd-rs
+    Hardening Statime
   
 
     
@@ -1041,13 +1041,13 @@
 
 
 <!-- ---
-title: STATIME.TOML(5) ntpd-rs 2.0.0-alpha.20261113 | ntpd-rs
+title: STATIME.TOML(5) Statime 2.0.0-alpha.20261113 | Statime
 --- -->
 
 <h1 id="name">NAME</h1>
-<p><code>statime.toml</code> - configuration file for the ntpd-rs statime-daemon</p>
+<p><code>statime.toml</code> - configuration file for statime-daemon</p>
 <h1 id="description">DESCRIPTION</h1>
-<p>The configuration of the ntpd-rs daemon is controlled through a number of TOML
+<p>The configuration of the Statime daemon is controlled through a number of TOML
 configuration files. The primary configuration file is loaded from
 <code>/etc/statime/statime.toml</code>, unless otherwise specified on the command line when
 starting the daemon. It can specify a folder containing further configuration
@@ -1060,16 +1060,16 @@ an equals sign, and the value on the right hand side. String values are quoted,
 whilst numbers and boolean values like true/false are placed without any
 quotes. This document will provide example values for all settings. A full
 specification of the syntax of toml files can be found at <a href="https://toml.io">toml.io</a>.</p>
-<p>The ntpd-rs configuration is split up into several sections. Each of these
+<p>The Statime configuration is split up into several sections. Each of these
 sections controls a separate aspect of the daemons operations. Most settings
 have defaults, which are shown in brackets as (<strong>emphasized</strong>). This document
 organizes all settings by section.</p>
 <h1 id="experimental-features">EXPERIMENTAL FEATURES</h1>
-<p>The ntpd-rs daemon supports a number of features which are experimental. Such
+<p>The Statime daemon supports a number of features which are experimental. Such
 features may change between versions in ways which are backwards incompatible.
 Settings related to such features will be marked in this documentation. Note
 that a configuration using such settings may not work with future versions
-of ntpd-rs.</p>
+of Statime.</p>
 <h1 id="specification-of-durations">SPECIFICATION OF DURATIONS</h1>
 <p>Various configuration settings of the daemon set some kind of duration or time
 interval. These settings are specified as a human readable duration consisting
@@ -1154,7 +1154,7 @@ Note that support for <abbr title="Network Time Security">NTS</abbr> with pool s
 connection to the server is lost, a new server is retrieved from the pool.</dd>
 <dt><code>sock</code></dt>
 <dd>A sock source connects to a GPSd socket to get timing data from <abbr title="Global Positioning System">GPS</abbr>
-receivers. Note that GPSd must be (re-)started after starting ntpd-rs for
+receivers. Note that GPSd must be (re-)started after starting Statime for
 GPSd to connect to the socket.</dd>
 <dt><code>pps</code></dt>
 <dd>A <abbr title="Pulse Per Second">PPS</abbr> source connects to a Pulse Per Second device, which is by default
@@ -1168,7 +1168,7 @@ CSPTP sources are still experimental, and only available on linux.</dd>
 <p>A source has the following configuration options:</p>
 <dl>
 <dt><code>type</code> = <em>type</em></dt>
-<dd>Specify one of the source types that ntpd-rs supports: <code>ntp</code>, <code>ntp-pool</code>,
+<dd>Specify one of the source types that Statime supports: <code>ntp</code>, <code>ntp-pool</code>,
 <code>sock</code>, <code>pps</code>, or <code>csptp</code>. Note that <code>csptp</code> sources are experimental.</dd>
 <dt><code>nts</code> = <em>bool</em> (<strong>false</strong>)</dt>
 <dd>Whether to secure communication with the source using <abbr title="Network Time Security">NTS</abbr>. Only supported
@@ -1444,7 +1444,7 @@ backwards incompatible ways.</dd>
 <p>A source has the following configuration options:</p>
 <dl>
 <dt><code>type</code> = <em>server type</em></dt>
-<dd>Specify one of the server types ntpd-rs supports. Must be one of <code>ntp</code>,
+<dd>Specify one of the server types Statime supports. Must be one of <code>ntp</code>,
 <code>ntske</code>, or <code>csptp</code>. Note that <code>csptp</code> servers are experimental and may
 change in backwards incompatible ways.</dd>
 <dt><code>listen</code> = <em>socket address</em></dt>
@@ -1557,7 +1557,7 @@ experimental and cna still change in backwards incompatible ways.</dd>
 <h2 id="nts-cookie-keys"><code>[nts-cookie-keys]</code></h2>
 <p>In <abbr title="Network Time Security">NTS</abbr> secured <abbr title="Network Time Protocol">NTP</abbr> traffic, the client communicates to the server which keys to
 use through a cookie which it received from the server at an earlier time. In
-ntpd-rs, these cookies contain encrypted versions of the <abbr title="Network Time Security">NTS</abbr> keys. The settings
+Statime, these cookies contain encrypted versions of the <abbr title="Network Time Security">NTS</abbr> keys. The settings
 here control the generation and storage of these keys when acting as an <abbr title="Network Time Protocol">NTP</abbr>
 secured <abbr title="Network Time Security">NTS</abbr> server or <abbr title="Network Time Security">NTS</abbr> key exchange server.</p>
 <dl>

@@ -14,15 +14,14 @@
 . ftr VB CB
 . ftr VBI CBI
 .\}
-.TH "STATIME.TOML" "5" "" "ntpd-rs 2.0.0-alpha.20261113" "ntpd-rs"
+.TH "STATIME.TOML" "5" "" "Statime 2.0.0-alpha.20261113" "Statime"
 .hy
 .SH NAME
 .PP
-\f[V]statime.toml\f[R] - configuration file for the ntpd-rs
-statime-daemon
+\f[V]statime.toml\f[R] - configuration file for statime-daemon
 .SH DESCRIPTION
 .PP
-The configuration of the ntpd-rs daemon is controlled through a number
+The configuration of the Statime daemon is controlled through a number
 of TOML configuration files.
 The primary configuration file is loaded from
 \f[V]/etc/statime/statime.toml\f[R], unless otherwise specified on the
@@ -42,7 +41,7 @@ This document will provide example values for all settings.
 A full specification of the syntax of toml files can be found at
 toml.io (https://toml.io).
 .PP
-The ntpd-rs configuration is split up into several sections.
+The Statime configuration is split up into several sections.
 Each of these sections controls a separate aspect of the daemons
 operations.
 Most settings have defaults, which are shown in brackets as
@@ -50,12 +49,12 @@ Most settings have defaults, which are shown in brackets as
 This document organizes all settings by section.
 .SH EXPERIMENTAL FEATURES
 .PP
-The ntpd-rs daemon supports a number of features which are experimental.
+The Statime daemon supports a number of features which are experimental.
 Such features may change between versions in ways which are backwards
 incompatible.
 Settings related to such features will be marked in this documentation.
 Note that a configuration using such settings may not work with future
-versions of ntpd-rs.
+versions of Statime.
 .SH SPECIFICATION OF DURATIONS
 .PP
 Various configuration settings of the daemon set some kind of duration
@@ -169,7 +168,7 @@ the pool.
 \f[V]sock\f[R]
 A sock source connects to a GPSd socket to get timing data from GPS
 receivers.
-Note that GPSd must be (re-)started after starting ntpd-rs for GPSd to
+Note that GPSd must be (re-)started after starting Statime for GPSd to
 connect to the socket.
 .TP
 \f[V]pps\f[R]
@@ -188,7 +187,7 @@ linux.
 A source has the following configuration options:
 .TP
 \f[V]type\f[R] = \f[I]type\f[R]
-Specify one of the source types that ntpd-rs supports: \f[V]ntp\f[R],
+Specify one of the source types that Statime supports: \f[V]ntp\f[R],
 \f[V]ntp-pool\f[R], \f[V]sock\f[R], \f[V]pps\f[R], or \f[V]csptp\f[R].
 Note that \f[V]csptp\f[R] sources are experimental.
 .TP
@@ -568,7 +567,7 @@ incompatible ways.
 A source has the following configuration options:
 .TP
 \f[V]type\f[R] = \f[I]server type\f[R]
-Specify one of the server types ntpd-rs supports.
+Specify one of the server types Statime supports.
 Must be one of \f[V]ntp\f[R], \f[V]ntske\f[R], or \f[V]csptp\f[R].
 Note that \f[V]csptp\f[R] servers are experimental and may change in
 backwards incompatible ways.
@@ -734,7 +733,7 @@ in backwards incompatible ways.
 In NTS secured NTP traffic, the client communicates to the server which
 keys to use through a cookie which it received from the server at an
 earlier time.
-In ntpd-rs, these cookies contain encrypted versions of the NTS keys.
+In Statime, these cookies contain encrypted versions of the NTS keys.
 The settings here control the generation and storage of these keys when
 acting as an NTP secured NTS server or NTS key exchange server.
 .TP

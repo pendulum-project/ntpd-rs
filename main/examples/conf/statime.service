@@ -1,6 +1,6 @@
 [Unit]
-Description=Network Time Service (ntpd-rs)
-Documentation=https://github.com/pendulum-project/ntpd-rs
+Description=Time Synchronization Daemon (Statime)
+Documentation=https://github.com/trifectatechfoundation/statime
 After=network-online.target
 Wants=network-online.target
 Conflicts=systemd-timesyncd.service ntp.service chrony.service
@@ -10,9 +10,9 @@ Type=notify
 Restart=no
 ExecStart=/usr/bin/statime-daemon
 Environment="RUST_LOG=info"
-RuntimeDirectory=ntpd-rs
-User=ntpd-rs
-Group=ntpd-rs
+RuntimeDirectory=statime
+User=statime
+Group=statime
 AmbientCapabilities=CAP_SYS_TIME CAP_NET_BIND_SERVICE
 
 [Install]

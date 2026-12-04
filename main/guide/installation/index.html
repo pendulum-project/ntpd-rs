@@ -757,7 +757,7 @@
   <span class="md-ellipsis">
     
   
-    Hardening ntpd-rs
+    Hardening Statime
   
 
     
@@ -1299,26 +1299,26 @@
 
 <h1 id="installation">Installation</h1>
 <h2 id="installers-packages">Installers &amp; Packages</h2>
-<p>The recommended way of installing ntpd-rs is through an installer or package manager for your system.</p>
+<p>The recommended way of installing Statime is through an installer or package manager for your system.</p>
 <h3 id="linux">Linux</h3>
-<p>We recommend the packages from our <a href="https://github.com/pendulum-project/ntpd-rs/releases">release page</a>. The package takes care of putting the configuration in the right place and setting up the recommended users and permissions. The default configuration file is located at <code>/etc/statime/statime.toml</code></p>
+<p>We recommend the packages from our <a href="https://github.com/trifectatechfoundation/statime/releases">release page</a>. The package takes care of putting the configuration in the right place and setting up the recommended users and permissions. The default configuration file is located at <code>/etc/statime/statime.toml</code></p>
 <p>On a Debian based Linux, the <code>.deb</code> package can be installed with
 <div class="language-console highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="gp">$ </span>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>/path/to/deb/file.deb
 </span></code></pre></div></p>
 <p>On a Red Hat based Linux, the <code>.rpm</code> package can be installed with
 <div class="language-console highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="gp">$ </span>sudo<span class="w"> </span>dnf<span class="w"> </span>install<span class="w"> </span>/path/to/rpm/file.rpm
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="gp">$ </span>sudo<span class="w"> </span>systemctl<span class="w"> </span>start<span class="w"> </span>ntpd-rs
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="gp">$ </span>sudo<span class="w"> </span>systemctl<span class="w"> </span>start<span class="w"> </span>statime
 </span></code></pre></div></p>
 <h3 id="freebsd">FreeBSD</h3>
-<p>The ntpd-rs binary is available on <a href="https://www.freshports.org/net/ntpd-rs/">ports</a>. The default configuration file is located at <code>%%ETCDIR%%/statime.toml</code>, which typically resolves to <code>/usr/local/etc/statime/statime.toml</code>.</p>
+<p>The Statime binary is available on <a href="https://www.freshports.org/net/ntpd-rs/">ports</a>. The default configuration file is located at <code>%%ETCDIR%%/statime.toml</code>, which typically resolves to <code>/usr/local/etc/statime/statime.toml</code>.</p>
 <h3 id="macos">macOS</h3>
 <p>There is no package or installer for macOS at the moment.</p>
 <h2 id="install-from-source">Install From Source</h2>
 <p>On platforms without an installer or package, building from source is an option.
-ntpd-rs is written in rust. We strongly recommend using <a href="https://rustup.rs">rustup</a> to install a
+Statime is written in rust. We strongly recommend using <a href="https://rustup.rs">rustup</a> to install a
 rust toolchain, because the version provided by system package managers tends to
 be out of date. Be sure to use a recent version of the rust compiler. To build
-ntpd-rs run</p>
+Statime run</p>
 <div class="language-sh highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>cargo<span class="w"> </span>build<span class="w"> </span>--release
 </span></code></pre></div>
 <p>This produces a <code>statime-daemon</code> binary at <code>target/release/statime-daemon</code>, which is the
@@ -1347,14 +1347,14 @@ main <abbr title="Network Time Protocol">NTP</abbr> daemon. Running it from the 
 <ul>
 <li>ensure that no competing <abbr title="Network Time Protocol">NTP</abbr> daemon is running</li>
 <li>ensure that the daemon is started on startup</li>
-<li>handling the ntpd-rs logs</li>
+<li>handling the Statime logs</li>
 </ul>
 <p>Below are configurations for Linux (using <code>SystemD</code>) and FreeBSD (using a .rc file).</p>
 <h4 id="linux-systemd">Linux + SystemD</h4>
-<p>This is the SystemD configuration used by the ntpd-rs Linux installer.</p>
+<p>This is the SystemD configuration used by the Statime Linux installer.</p>
 <div class="language-ini highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">[Unit]</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="na">Description</span><span class="o">=</span><span class="s">Rust Network Time Service</span>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="na">Documentation</span><span class="o">=</span><span class="s">https://github.com/pendulum-project/ntpd-rs</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="na">Description</span><span class="o">=</span><span class="s">Time Synchronization Daemon (Statime)</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="na">Documentation</span><span class="o">=</span><span class="s">https://github.com/trifectatechfoundation/statime</span>
 </span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="na">After</span><span class="o">=</span><span class="s">network-online.target</span>
 </span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="na">Wants</span><span class="o">=</span><span class="s">network-online.target</span>
 </span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="na">Conflicts</span><span class="o">=</span><span class="s">systemd-timesyncd.service ntp.service chrony.service</span>
@@ -1364,9 +1364,9 @@ main <abbr title="Network Time Protocol">NTP</abbr> daemon. Running it from the 
 </span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="na">Restart</span><span class="o">=</span><span class="s">no</span>
 </span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="na">ExecStart</span><span class="o">=</span><span class="s">/usr/local/bin/statime-daemon</span>
 </span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="na">Environment</span><span class="o">=</span><span class="s">"RUST_LOG=info"</span>
-</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="na">RuntimeDirectory</span><span class="o">=</span><span class="s">ntpd-rs</span>
-</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="na">User</span><span class="o">=</span><span class="s">ntpd-rs</span>
-</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="na">Group</span><span class="o">=</span><span class="s">ntpd-rs</span>
+</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="na">RuntimeDirectory</span><span class="o">=</span><span class="s">statime</span>
+</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="na">User</span><span class="o">=</span><span class="s">statime</span>
+</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="na">Group</span><span class="o">=</span><span class="s">statime</span>
 </span><span id="__span-4-16"><a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="na">AmbientCapabilities</span><span class="o">=</span><span class="s">CAP_SYS_TIME</span>
 </span><span id="__span-4-17"><a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a><span class="c1"># Note: when running a server on the default port 123, permissions to bind to</span>
 </span><span id="__span-4-18"><a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a><span class="c1"># low (&lt;1024) ports is also needed, which can be given with</span>
@@ -1375,14 +1375,14 @@ main <abbr title="Network Time Protocol">NTP</abbr> daemon. Running it from the 
 </span><span id="__span-4-21"><a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a><span class="k">[Install]</span>
 </span><span id="__span-4-22"><a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a><span class="na">WantedBy</span><span class="o">=</span><span class="s">multi-user.target</span>
 </span></code></pre></div>
-<p>Note that this requires an ntpd-rs user to be present on the system, which can be created with
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>sudo<span class="w"> </span>adduser<span class="w"> </span>--system<span class="w"> </span>--home<span class="w"> </span>/var/lib/statime/<span class="w"> </span>--group<span class="w"> </span>ntpd-rs
+<p>Note that this requires a <code>statime</code> user to be present on the system, which can be created with
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>sudo<span class="w"> </span>adduser<span class="w"> </span>--system<span class="w"> </span>--home<span class="w"> </span>/var/lib/statime/<span class="w"> </span>--group<span class="w"> </span>statime
 </span></code></pre></div>
 or if your system doesn't have adduser
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>sudo<span class="w"> </span>useradd<span class="w"> </span>--home-dir<span class="w"> </span>/var/lib/statime<span class="w"> </span>--system<span class="w"> </span>--create-home<span class="w"> </span>--user-group<span class="w"> </span>ntpd-rs
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>sudo<span class="w"> </span>useradd<span class="w"> </span>--home-dir<span class="w"> </span>/var/lib/statime<span class="w"> </span>--system<span class="w"> </span>--create-home<span class="w"> </span>--user-group<span class="w"> </span>statime
 </span></code></pre></div></p>
 <p>This user must have access to the configuration folder:
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>sudo<span class="w"> </span>chown<span class="w"> </span>ntpd-rs:ntpd-rs<span class="w"> </span>/etc/statime/statime.toml
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>sudo<span class="w"> </span>chown<span class="w"> </span>statime:statime<span class="w"> </span>/etc/statime/statime.toml
 </span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>sudo<span class="w"> </span>chmod<span class="w"> </span><span class="m">0644</span><span class="w"> </span>/etc/nstatime/statime.toml
 </span></code></pre></div></p>
 <h4 id="freebsd_1">FreeBSD</h4>
@@ -1403,7 +1403,7 @@ or if your system doesn't have adduser
 </span><span id="__span-8-14"><a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>
 </span><span id="__span-8-15"><a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a><span class="nv">ntp_daemon_enable</span><span class="o">=</span><span class="si">${</span><span class="nv">ntp_daemon_enable</span><span class="p">-</span><span class="s2">"NO"</span><span class="si">}</span>
 </span><span id="__span-8-16"><a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a><span class="nv">ntp_daemon_config</span><span class="o">=</span><span class="si">${</span><span class="nv">ntp_daemon_config</span><span class="p">-</span><span class="s2">"%%ETCDIR%%/statime.toml"</span><span class="si">}</span>
-</span><span id="__span-8-17"><a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="nv">ntp_daemon_socket</span><span class="o">=</span><span class="si">${</span><span class="nv">ntp_daemon_socket</span><span class="p">-</span><span class="s2">"/var/run/ntpd-rs"</span><span class="si">}</span>
+</span><span id="__span-8-17"><a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a><span class="nv">ntp_daemon_socket</span><span class="o">=</span><span class="si">${</span><span class="nv">ntp_daemon_socket</span><span class="p">-</span><span class="s2">"/var/run/statime"</span><span class="si">}</span>
 </span><span id="__span-8-18"><a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>
 </span><span id="__span-8-19"><a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a><span class="nv">command</span><span class="o">=</span><span class="s2">"/usr/bin/true"</span>
 </span><span id="__span-8-20"><a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a><span class="nv">procname</span><span class="o">=</span><span class="s2">"/usr/sbin/daemon"</span>

@@ -673,7 +673,7 @@
   <span class="md-ellipsis">
     
   
-    Hardening ntpd-rs
+    Hardening Statime
   
 
     
@@ -1130,13 +1130,13 @@
 
 
 <h1 id="setting-up-an-ntp-server">Setting up an <abbr title="Network Time Protocol">NTP</abbr> server</h1>
-<p>By default, ntpd-rs only acts as an <abbr title="Network Time Protocol">NTP</abbr> client, and doesn't serve time on any
-network interface. To enable ntpd-rs as a server, the following can be added to
+<p>By default, Statime only acts as an <abbr title="Network Time Protocol">NTP</abbr> client, and doesn't serve time on any
+network interface. To enable Statime as a server, the following can be added to
 the configuration:
 <div class="language-toml highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">[[server]]</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">listen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"0.0.0.0:123"</span>
 </span></code></pre></div>
-This will cause ntpd-rs to listen on all network interfaces on <abbr title="User Datagram Protocol">UDP</abbr> port 123 for
+This will cause Statime to listen on all network interfaces on <abbr title="User Datagram Protocol">UDP</abbr> port 123 for
 <abbr title="Network Time Protocol">NTP</abbr> client requests. If you only want to listen on a specific network
 interface, change <code>0.0.0.0</code> to the IP address of that interface.</p>
 <p>You can now configure a different machine to use your new server by adding to
@@ -1171,9 +1171,9 @@ configure a list of blocked clients as follows:
 The deny list uses the same <abbr title="Classless Inter-Domain Routing">CIDR</abbr> notion as the allow list, and can also be used
 to block subnets. Connections from IP addresses contained in the deny list will
 always be blocked, even if they also happen to be in the allow list.</p>
-<p>The allow and deny list configurations are both optional in ntpd-rs. By
+<p>The allow and deny list configurations are both optional in Statime. By
 default, if a server is configured it will accept traffic from anywhere. When
-configuring both allow and deny lists, ntpd-rs will first check if a remote is
+configuring both allow and deny lists, Statime will first check if a remote is
 on the deny list. Only if this is not the case will the allow list be
 considered.</p>
 <p>The <code>allowlist.action</code> and <code>denylist.action</code> properties can have two values:</p>

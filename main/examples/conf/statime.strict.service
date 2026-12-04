@@ -1,6 +1,6 @@
 [Unit]
-Description=Network Time Service (ntpd-rs)
-Documentation=https://github.com/pendulum-project/ntpd-rs
+Description=Time Synchronization Daemon (Statime)
+Documentation=https://github.com/trifectatechfoundation/statime
 After=network-online.target
 Wants=network-online.target
 Conflicts=systemd-timesyncd.service ntp.service chrony.service
@@ -10,20 +10,20 @@ Type=notify
 Restart=no
 ExecStart=/usr/bin/statime-daemon
 Environment="RUST_LOG=info"
-User=ntpd-rs
-Group=ntpd-rs
+User=statime
+Group=statime
 
 NoNewPrivileges=yes
 AmbientCapabilities=CAP_SYS_TIME
 CapabilityBoundingSet=CAP_SYS_TIME
 
 ## Sockets live in the runtime directory
-RuntimeDirectory=ntpd-rs
+RuntimeDirectory=statime
 RuntimeDirectoryMode=0755
 
-## Configuration directory is read by both ntpd-rs and ntpd-rs-metrics
+## Configuration directory is read by both statime and statime-metrics
 ## No keys should be stored here
-ConfigurationDirectory=ntpd-rs
+ConfigurationDirectory=statime
 ConfigurationDirectoryMode=0555
 
 ## (optional) When running as server
@@ -31,8 +31,8 @@ AmbientCapabilities=CAP_NET_BIND_SERVICE
 CapabilityBoundingSet=CAP_NET_BIND_SERVICE
 
 ## (optional) When preserving NTS key materials storage
-## Requires setting state in /var/lib/ntpd-rs subfolder
-StateDirectory=ntpd-rs
+## Requires setting state in /var/lib/statime subfolder
+StateDirectory=statime
 StateDirectoryMode=0700
 
 ## Device management

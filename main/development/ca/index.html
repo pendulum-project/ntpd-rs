@@ -602,7 +602,7 @@
   <span class="md-ellipsis">
     
   
-    Hardening ntpd-rs
+    Hardening Statime
   
 
     
@@ -1204,49 +1204,49 @@ root certificate by using this command:</p>
 <p>Here, <code>-days</code> is the number of days that this certificate is valid, the value in
 the command here results in a validity of five years. OpenSSL will ask for
 several pieces of information during the setup of the root certificate. The
-ntpd-rs daemon does not impose particular requirements to the information in
+Statime daemon does not impose particular requirements to the information in
 your root certificate, so feel free to leave things empty. Note that this
 command bases the certificate validity based on the current system time, so make
 sure that it is reasonably accurate.</p>
 <h2 id="server-certificate">Server certificate</h2>
 <p>Once our <abbr title="Certificate Authority">CA</abbr> root is setup, we can continue generating the server key and
 certificate. First, we start by generating a private key for the server:</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>openssl<span class="w"> </span>genrsa<span class="w"> </span>-out<span class="w"> </span>ntpd-rs.test.key<span class="w"> </span><span class="m">2048</span>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>openssl<span class="w"> </span>genrsa<span class="w"> </span>-out<span class="w"> </span>statime.test.key<span class="w"> </span><span class="m">2048</span>
 </span></code></pre></div>
 <p>This time we omit the <code>-des3</code> CLI flag, so the private key is not protected with
-a password. The ntpd-rs daemon does not support password encrypted private keys,
+a password. The Statime daemon does not support password encrypted private keys,
 so we cannot password protect our private key. Once the private key is
 generated, we need to create a certificate signing request. We again can use
 openssl to do this for us:</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>openssl<span class="w"> </span>req<span class="w"> </span>-new<span class="w"> </span>-key<span class="w"> </span>ntpd-rs.test.key<span class="w"> </span>-out<span class="w"> </span>ntpd-rs.test.csr
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>openssl<span class="w"> </span>req<span class="w"> </span>-new<span class="w"> </span>-key<span class="w"> </span>statime.test.key<span class="w"> </span>-out<span class="w"> </span>statime.test.csr
 </span></code></pre></div>
-<p>OpenSSL will once again ask for some information, but ntpd-rs once again does
+<p>OpenSSL will once again ask for some information, but Statime once again does
 not impose any requirements on the information requested, so feel free to leave
 things empty once again. With the certificate signing request generated, we now
 only need a little bit of configuration to tell the <abbr title="Certificate Authority">CA</abbr> root how the generated
-certificate will be used, to do this, create a file called <code>ntpd-rs.ext</code> with
-the following contents, replacing the <code>ntpd-rs.test</code> domain name with your own
+certificate will be used, to do this, create a file called <code>statime.ext</code> with
+the following contents, replacing the <code>statime.test</code> domain name with your own
 domain name.</p>
-<div class="language-ini highlight"><span class="filename">/path/to/some/ca-data/ntpd-rs.ext</span><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="na">authorityKeyIdentifier</span><span class="o">=</span><span class="s">keyid,issuer</span>
+<div class="language-ini highlight"><span class="filename">/path/to/some/ca-data/statime.ext</span><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="na">authorityKeyIdentifier</span><span class="o">=</span><span class="s">keyid,issuer</span>
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="na">basicConstraints</span><span class="o">=</span><span class="s">CA:FALSE</span>
 </span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="na">keyUsage</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">keyEncipherment</span>
 </span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="na">subjectAltName</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">@alt_names</span>
 </span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>
 </span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="k">[alt_names]</span>
-</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="na">DNS.1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">ntpd-rs.test</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="na">DNS.1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">statime.test</span>
 </span></code></pre></div>
 <p>Note that the domain name does not actually have to exist, but it will be the
 domain name that clients somehow have to connect to (e.g. by setting an
 <code>/etc/hosts</code> entry). We now have enough information to generate a certificate:</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-req<span class="w"> </span>-in<span class="w"> </span>ntpd-rs.test.csr<span class="w"> </span>-CA<span class="w"> </span>ca.pem<span class="w"> </span>-CAkey<span class="w"> </span>ca.key<span class="w"> </span>-CAcreateserial<span class="w"> </span>-out<span class="w"> </span>ntpd-rs.test.crt<span class="w"> </span>-days<span class="w"> </span><span class="m">1825</span><span class="w"> </span>-sha256<span class="w"> </span>-extfile<span class="w"> </span>ntpd-rs.ext
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>openssl<span class="w"> </span>x509<span class="w"> </span>-req<span class="w"> </span>-in<span class="w"> </span>statime.test.csr<span class="w"> </span>-CA<span class="w"> </span>ca.pem<span class="w"> </span>-CAkey<span class="w"> </span>ca.key<span class="w"> </span>-CAcreateserial<span class="w"> </span>-out<span class="w"> </span>statime.test.crt<span class="w"> </span>-days<span class="w"> </span><span class="m">1825</span><span class="w"> </span>-sha256<span class="w"> </span>-extfile<span class="w"> </span>statime.ext
 </span></code></pre></div>
 <p>The above command gives the certificate a period validity of 5 years. If a
 different lifetime is desired, change the number following the <code>-days</code> argument
 to the number of days the certificate should be valid. The generated certificate
-should be concatenated together with the <abbr title="Certificate Authority">CA</abbr> certificate, as ntpd-rs needs the
+should be concatenated together with the <abbr title="Certificate Authority">CA</abbr> certificate, as Statime needs the
 full certificate chain in order to operate. We can use a simple command to do
 this:</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>cat<span class="w"> </span>ntpd-rs.test.crt<span class="w"> </span>ca.pem<span class="w"> </span>&gt;<span class="w"> </span>ntpd-rs.test.chain.pem
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>cat<span class="w"> </span>statime.test.crt<span class="w"> </span>ca.pem<span class="w"> </span>&gt;<span class="w"> </span>statime.test.chain.pem
 </span></code></pre></div>
 <h2 id="using-the-generated-certificate">Using the generated certificate</h2>
 <p>We are now ready to configure the key exchange part of <abbr title="Network Time Security">NTS</abbr> with our generated
@@ -1256,12 +1256,12 @@ following <code>[[nts-ke-server]]</code> section (or update an existing section)
 </span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
 </span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="k">[[nts-ke-server]]</span>
 </span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="n">listen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"[::]:4460"</span>
-</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="n">certificate-chain-path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/path/to/some/ca-data/ntpd-rs.test.chain.pem"</span>
-</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="n">private-key-path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/path/to/some/ca-data/ntpd-rs.test.key"</span>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="n">certificate-chain-path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/path/to/some/ca-data/statime.test.chain.pem"</span>
+</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="n">private-key-path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/path/to/some/ca-data/statime.test.key"</span>
 </span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
 </span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="c1"># ...</span>
 </span></code></pre></div>
-<p>Finally, restart your ntpd-rs daemon by running <code>systemctl restart ntpd-rs</code>.
+<p>Finally, restart your Statime daemon by running <code>systemctl restart statime</code>.
 Your server should now be ready to handle <abbr title="Network Time Security">NTS</abbr>!</p>
 <div class="admonition danger">
 <p class="admonition-title">Danger</p>
@@ -1276,11 +1276,11 @@ that you should only ever share the <code>ca.pem</code> file and never the <code
 <p>In your client, now you will need to make sure that the domain name under which
 you reach the server is the same as the domain name for which you configured
 the server certificate. In our example above we used the domain name
-<code>ntpd-rs.test</code>. If we wanted the server to be able to reach itself, we can
+<code>statime.test</code>. If we wanted the server to be able to reach itself, we can
 simply add a <code>/etc/hosts</code> entry for this, like such:</p>
 <div class="language-text highlight"><span class="filename">/etc/hosts</span><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>...
 </span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>127.0.0.1   localhost
-</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="hll">127.0.0.1   ntpd-rs.test
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="hll">127.0.0.1   statime.test
 </span></span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>...
 </span></code></pre></div>
 <p>Now in your client configuration, you can setup a <abbr title="Network Time Security">NTS</abbr> source with our private
@@ -1289,7 +1289,7 @@ simply add a <code>/etc/hosts</code> entry for this, like such:</p>
 </span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>
 </span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="k">[[source]]</span>
 </span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="n">mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"nts"</span>
-</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="n">address</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"ntpd-rs.test"</span>
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="n">address</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"statime.test"</span>
 </span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="n">certificate-authority</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/path/to/some/ca-data/ca.pem"</span>
 </span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
 </span><span id="__span-10-8"><a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="c1"># ...</span>

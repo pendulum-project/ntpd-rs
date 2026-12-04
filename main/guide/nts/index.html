@@ -740,7 +740,7 @@
   <span class="md-ellipsis">
     
   
-    Hardening ntpd-rs
+    Hardening Statime
   
 
     
@@ -1280,7 +1280,7 @@ information itself is considered public information and as such is not
 encrypted. Third parties can thus see what the exchanged time information was,
 but they cannot modify it.</p>
 <h2 id="using-an-nts-source">Using an <abbr title="Network Time Security">NTS</abbr> source</h2>
-<p>You can use existing public <abbr title="Network Time Security">NTS</abbr> servers with ntpd-rs by simply adding a source
+<p>You can use existing public <abbr title="Network Time Security">NTS</abbr> servers with Statime by simply adding a source
 with mode <code>nts</code>. For example, <a href="https://www.netnod.se/nts/network-time-security">netnod</a> has public <abbr title="Network Time Security">NTS</abbr> servers, to use them you
 simply configure a source like this:</p>
 <div class="language-toml highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">[[source]]</span>
@@ -1299,7 +1299,7 @@ certificate authority by setting a <code>certificate-authority</code> option:</p
 </span></code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
-<p>The ntpd-rs daemon does not support self-signed certificates. Servers that
+<p>The Statime daemon does not support self-signed certificates. Servers that
 only have a self-signed certificate cannot be used. Either setup a private
 certificate authority and use that <abbr title="Certificate Authority">CA</abbr> to sign the certificate for the
 server, or choose an alternative <abbr title="Network Time Security">NTS</abbr> server.</p>
@@ -1344,7 +1344,7 @@ configuration:</p>
 </span></code></pre></div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>The ntpd-rs daemon currently does not support running an <abbr title="Network Time Security">NTS</abbr> server without
+<p>The Statime daemon currently does not support running an <abbr title="Network Time Security">NTS</abbr> server without
 an associated domain name through which its clients reach it. If you are
 setting up your own private <abbr title="Certificate Authority">CA</abbr>, you can however setup a local domain name
 (e.g. <code>example-nts.local</code>), such as one configured through <code>/etc/hosts</code>.
@@ -1387,7 +1387,7 @@ Once you've installed certbot, verify that it is working as intended:</p>
 </span></code></pre></div>
 <p>Once you've installed certbot, you can run a simple command to get a certificate
 for your domain, replacing the email address and domain name with your own:</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>certbot<span class="w"> </span>certonly<span class="w"> </span>--standalone<span class="w"> </span>-n<span class="w"> </span>--email<span class="w"> </span><span class="s2">"[you@example.com]"</span><span class="w"> </span>--agree-tos<span class="w"> </span>-d<span class="w"> </span><span class="s2">"[time.example.com]"</span><span class="w"> </span>--deploy-hook<span class="w"> </span><span class="s2">"systemctl restart ntpd-rs"</span>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>certbot<span class="w"> </span>certonly<span class="w"> </span>--standalone<span class="w"> </span>-n<span class="w"> </span>--email<span class="w"> </span><span class="s2">"[you@example.com]"</span><span class="w"> </span>--agree-tos<span class="w"> </span>-d<span class="w"> </span><span class="s2">"[time.example.com]"</span><span class="w"> </span>--deploy-hook<span class="w"> </span><span class="s2">"systemctl restart statime"</span>
 </span></code></pre></div>
 <p>The command above assumes that traffic from <abbr title="Transmission Control Protocol">TCP</abbr> port 80 can be received from the
 internet by your server and that there is no other software (such as another
@@ -1397,8 +1397,8 @@ possible you can also use <abbr title="Domain Name System">DNS</abbr> based veri
 guide. Please read the <a href="https://eff-certbot.readthedocs.io/en/stable/using.html">certbot documentation</a> for more details.</p>
 <p>Certbot automatically sets up a task that renews these certificates, because
 Let's Encrypt certificates are valid for only 90 days. The <code>--deploy-hook</code>
-argument tells certbot to restart the ntpd-rs daemon whenever a new certificate
-is issued, because ntpd-rs does not automatically reload the certificate files.</p>
+argument tells certbot to restart the Statime daemon whenever a new certificate
+is issued, because Statime does not automatically reload the certificate files.</p>
 <p>We can now update our configuration with the paths of the generated certificate
 files (replacing the domain name with the domain name for which you requested a
 certificate):</p>
@@ -1407,7 +1407,7 @@ certificate):</p>
 </span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="n">certificate-chain-path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/etc/letsencrypt/live/[time.example.com]/fullchain.pem"</span>
 </span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="n">private-key-path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/etc/letsencrypt/live/[time.example.com]/privkey.pem"</span>
 </span></code></pre></div>
-<p>Finally, restart the ntpd-rs daemon using <code>systemctl restart ntpd-rs</code>. Your
+<p>Finally, restart the Statime daemon using <code>systemctl restart statime</code>. Your
 server should now be able to handle <abbr title="Network Time Security">NTS</abbr> traffic!</p>
 <h3 id="certificates-using-lego">Certificates using lego</h3>
 <p>Lego is an alternative Let's Encrypt client implementation. On many OSses it can
@@ -1425,11 +1425,11 @@ shell script in <code>/etc/cron.daily</code> (replacing the email address and do
 with your own as before):</p>
 <div class="language-sh highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>cat<span class="w"> </span><span class="s">&lt;&lt;'EOF' &gt; /etc/cron.daily/renew-certificate</span>
 </span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="s">#!/usr/bin/env bash</span>
-</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="s">lego --email "[you@example.com]" --http --domains "[time.example.com]" --accept-tos --path /var/lib/lego renew --renew-hook "systemctl restart ntpd-rs</span>
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="s">lego --email "[you@example.com]" --http --domains "[time.example.com]" --accept-tos --path /var/lib/lego renew --renew-hook "systemctl restart statime</span>
 </span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="s">EOF</span>
 </span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>chmod<span class="w"> </span>+x<span class="w"> </span>/etc/cron.daily/renew-certificate
 </span></code></pre></div>
-<p>Because the ntpd-rs daemon does not automatically restart whenever the
+<p>Because the Statime daemon does not automatically restart whenever the
 certificates are updated, we instruct lego to restart our daemon using the
 <code>--renew-hook</code> argument.</p>
 <p>The commands above assume that traffic from <abbr title="Transmission Control Protocol">TCP</abbr> port 80 can be received from the
@@ -1446,7 +1446,7 @@ certificate):</p>
 </span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="n">certificate-chain-path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/var/lib/lego/certificates/[time.example.com].crt"</span>
 </span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="n">private-key-path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/var/lib/lego/certificates/[time.example.com].key"</span>
 </span></code></pre></div>
-<p>Finally, restart the ntpd-rs daemon using <code>systemctl restart ntpd-rs</code>. Your
+<p>Finally, restart the Statime daemon using <code>systemctl restart statime</code>. Your
 server should now be able to handle <abbr title="Network Time Security">NTS</abbr> traffic!</p>
 
 

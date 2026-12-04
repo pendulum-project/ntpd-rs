@@ -695,7 +695,7 @@
   <span class="md-ellipsis">
     
   
-    Hardening ntpd-rs
+    Hardening Statime
   
 
     
@@ -1174,11 +1174,11 @@
 
 
 <h1 id="getting-started">Getting started</h1>
-<p>Ntpd-rs is an implementation of the <abbr title="Network Time Protocol">NTP</abbr> protocol. It aims to synchronize your system's clock to time received from the internet. It can also, when <a href="../server-setup/">configured as server</a>, provide time to other machines on the network.</p>
+<p>Statime is an implementation of the <abbr title="Network Time Protocol">NTP</abbr> protocol. It aims to synchronize your system's clock to time received from the internet. It can also, when <a href="../server-setup/">configured as server</a>, provide time to other machines on the network.</p>
 <h2 id="installation">Installation</h2>
-<p>Installation instructions for your system can be found in the <a href="../installation/">installation guide</a>. For first time users, we strongly recommend using either your <abbr title="Operating System">OS</abbr> package repository packages, or the packages we provide. If you have installed ntpd-rs from source, and you have installed files in different locations than the default, you may need to modify the instructions below.</p>
+<p>Installation instructions for your system can be found in the <a href="../installation/">installation guide</a>. For first time users, we strongly recommend using either your <abbr title="Operating System">OS</abbr> package repository packages, or the packages we provide. If you have installed statime from source, and you have installed files in different locations than the default, you may need to modify the instructions below.</p>
 <h2 id="checking-the-synchronization">Checking the synchronization.</h2>
-<p>The default configuration for ntpd-rs  sets it up to synchronize with four servers chosen from <a href="https://www.ntppool.org">the <abbr title="Network Time Protocol">NTP</abbr> pool</a>. We can check its synchronization status using:
+<p>The default configuration for statime sets it up to synchronize with four servers chosen from <a href="https://www.ntppool.org">the <abbr title="Network Time Protocol">NTP</abbr> pool</a>. We can check its synchronization status using:
 <div class="language-sh highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>statime<span class="w"> </span>status
 </span></code></pre></div></p>
 <p>If everything is installed and working correctly this will display information looking like:
@@ -1207,13 +1207,13 @@
 <p>Next, we get information on each of the time sources, showing the measured offset and the uncertainty on that, as well as (between brackets) the delay to the server. We also show the poll interval used for that particular source. This can be different from the desired poll interval if a server requests us to do fewer queries. Finally, missing polls gives an indication of how many times we have tried to poll the server since last getting a time measurement for it.</p>
 <p>The final section is empty, but if we were running a server, it would show statistics on how often the server is used.</p>
 <h2 id="configuring-a-custom-time-source">Configuring a custom time source</h2>
-<p>The sources ntpd-rs uses to get the current time can be configured in the <code>/etc/statime/statime.toml</code> configuration file. Suppose that, in addition to the sources from the <abbr title="Network Time Protocol">NTP</abbr> pool, we also always want to use two sources from the <a href="https://time.nl">time.nl</a> pool. To do this, we add the following lines to the configuration file:
+<p>The sources Statime uses to get the current time can be configured in the <code>/etc/statime/statime.toml</code> configuration file. Suppose that, in addition to the sources from the <abbr title="Network Time Protocol">NTP</abbr> pool, we also always want to use two sources from the <a href="https://time.nl">time.nl</a> pool. To do this, we add the following lines to the configuration file:
 <div class="language-toml highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">[[source]]</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"pool"</span>
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">address</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"ntp.time.nl"</span>
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span>
 </span></code></pre></div></p>
-<p>After restarting the daemon (using <code>sudo systemctl restart ntpd-rs</code> if you are using Linux) and waiting a bit for it to synchronize, the status now looks like
+<p>After restarting the daemon (using <code>sudo systemctl restart statime</code> if you are using Linux) and waiting a bit for it to synchronize, the status now looks like
 <div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Synchronization status:
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>Dispersion: 0.000123s, Delay: 0.005496s
 </span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>Desired poll interval: 16s
@@ -1248,8 +1248,8 @@ the sources it uses for time. There are multiple directions to go from here.</p>
 <p>If you want more certainty around the authenticity of your time sources, you
 can take a look at <a href="../nts/">using <abbr title="Network Time Security">NTS</abbr></a>.</p>
 <p>Setting up your own time server is explained in our <a href="../server-setup/">server setup guide</a>.</p>
-<p>When operating ntpd-rs as part of a larger critical system, you may also be
-interested in our <a href="../security-guidance/">guidance on hardening ntpd-rs</a>.</p>
+<p>When operating Statime as part of a larger critical system, you may also be
+interested in our <a href="../security-guidance/">guidance on hardening Statime</a>.</p>
 
 
 

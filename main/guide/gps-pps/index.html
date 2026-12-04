@@ -701,7 +701,7 @@
   <span class="md-ellipsis">
     
   
-    Hardening ntpd-rs
+    Hardening Statime
   
 
     
@@ -1187,35 +1187,35 @@
 
 <h1 id="gps-pps-time-sources"><abbr title="Global Positioning System">GPS</abbr> / <abbr title="Pulse Per Second">PPS</abbr> time sources</h1>
 <h2 id="gpsd-time-source">GPSd time source</h2>
-<p>Instead of using another <abbr title="Network Time Protocol">NTP</abbr> server as a time source, it is also possible to use time data from <a href="https://gpsd.gitlab.io/gpsd/">GPSd</a> as a time source for ntpd-rs.
+<p>Instead of using another <abbr title="Network Time Protocol">NTP</abbr> server as a time source, it is also possible to use time data from <a href="https://gpsd.gitlab.io/gpsd/">GPSd</a> as a time source for Statime.
 GPSd is able to interpret <abbr title="Global Positioning System">GPS</abbr> signals from a <abbr title="Global Positioning System">GPS</abbr> receiver, from which it can derive the current time.</p>
-<p>To provide this information, gpsd tries to open a socket at <code>/run/chrony.XXXX.sock</code>, where <code>XXXX</code> is replaced with the device name of the <abbr title="Global Positioning System">GPS</abbr> device. When running ntpd-rs with reduced permissions, this socket cannot be created by ntpd-rs. We therefore have to configure systemd (or an equivalent startup daemon) to create a symlink to a folder ntpd-rs can create the socket in. We recommend linking to <code>/run/statime/chrony.XXXX.sock</code>, which can be done with the following systemd unit:
+<p>To provide this information, gpsd tries to open a socket at <code>/run/chrony.XXXX.sock</code>, where <code>XXXX</code> is replaced with the device name of the <abbr title="Global Positioning System">GPS</abbr> device. When running Statime with reduced permissions, this socket cannot be created by Statime. We therefore have to configure systemd (or an equivalent startup daemon) to create a symlink to a folder Statime can create the socket in. We recommend linking to <code>/run/statime/chrony.XXXX.sock</code>, which can be done with the following systemd unit:
 <div class="language-ini highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">[Unit]</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="na">Description</span><span class="o">=</span><span class="s">GPSD Socket Shim</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="na">Documentation</span><span class="o">=</span><span class="s">https://github.com/pendulum-project/ntpd-rs</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="na">Documentation</span><span class="o">=</span><span class="s">https://github.com/trifectatechfoundation/statime</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="k">[Service]</span>
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="na">Type</span><span class="o">=</span><span class="s">oneshot</span>
 </span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="na">ExecStart</span><span class="o">=</span><span class="s">/bin/bash -c "ln -s /run/statime/chrony.XXXX.sock /run/chrony.XXXX.sock"</span>
 </span></code></pre></div></p>
-<p>GPSd can then be added as a time source for ntpd-rs by adding the following to the configuration:
+<p>GPSd can then be added as a time source for Statime by adding the following to the configuration:
 <div class="language-toml highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">[[source]]</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"sock"</span>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/run/statime/chrony.XXXX.sock"</span>
 </span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">precision</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1e-3</span>
 </span></code></pre></div></p>
-<p>For socket sources such as a <abbr title="Global Positioning System">GPS</abbr> device from gpsd, ntpd-rs is unable to estimate the uncertainty of the timing data. Therefore, you must provide an estimate (corresponding to 1 standard deviation) of this noise yourself through the <code>precision</code> field. For typical <abbr title="Global Positioning System">GPS</abbr> receivers, an uncertainty somewhere in the range of 1 to 100 ms is reasonable.</p>
+<p>For socket sources such as a <abbr title="Global Positioning System">GPS</abbr> device from gpsd, Statime is unable to estimate the uncertainty of the timing data. Therefore, you must provide an estimate (corresponding to 1 standard deviation) of this noise yourself through the <code>precision</code> field. For typical <abbr title="Global Positioning System">GPS</abbr> receivers, an uncertainty somewhere in the range of 1 to 100 ms is reasonable.</p>
 <p>In addition, an accuracy can also be configured for sock sources. This allows you to deprioritize sock sources which have larger offset, or for whom the quality of the <abbr title="Global Positioning System">GPS</abbr> signal is not particularly good. These are then still used for consensus of what time it should be, but have far less impact on the actual synchronization.</p>
 <h3 id="setting-up-gpsd">Setting up GPSd</h3>
-<p>In order for GPSd to connect to ntpd-rs, GPSd must start after ntpd-rs and after the socket shim has been created. This is because ntpd-rs needs to create the socket for GPSd, which can only find the socket if it exists at the moment GPSd starts.</p>
+<p>In order for GPSd to connect to Statime, GPSd must start after Statime and after the socket shim has been created. This is because Statime needs to create the socket for GPSd, which can only find the socket if it exists at the moment GPSd starts.</p>
 <p>GPSd can be manually restarted using:
 <div class="language-sh highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>sudo<span class="w"> </span>systemctl<span class="w"> </span>restart<span class="w"> </span>gpsd.socket
 </span></code></pre></div></p>
-<p>Systemd can be told to enforce such a starting order using the <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html#%5BUnit%5D%20Section%20Options"><code>Wants</code>, <code>Before</code> and <code>After</code> keys in the <code>Unit</code> section</a>. It is recommended to modify the unit files for ntpd-rs and gpsd through <code>systemctl edit</code> when making these changes.</p>
+<p>Systemd can be told to enforce such a starting order using the <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.unit.html#%5BUnit%5D%20Section%20Options"><code>Wants</code>, <code>Before</code> and <code>After</code> keys in the <code>Unit</code> section</a>. It is recommended to modify the unit files for Statime and gpsd through <code>systemctl edit</code> when making these changes.</p>
 <p>For help with setting up GPSd on a Raspberry Pi, see for example <a href="https://n4bfr.com/2020/04/raspberry-pi-with-chrony/2/">this guide</a>.</p>
 <h2 id="pulse-per-second-pps">Pulse Per Second (<abbr title="Pulse Per Second">PPS</abbr>)</h2>
-<p>Ntpd-rs also supports using <abbr title="Pulse Per Second">PPS</abbr> timing data via Kernel <abbr title="Pulse Per Second">PPS</abbr>, based on <a href="https://datatracker.ietf.org/doc/html/rfc2783">RFC 2783</a>.</p>
-<p>Here is an example configuration of a 1 <abbr title="Pulse Per Second">PPS</abbr> device in ntpd-rs:
+<p>Statime also supports using <abbr title="Pulse Per Second">PPS</abbr> timing data via Kernel <abbr title="Pulse Per Second">PPS</abbr>, based on <a href="https://datatracker.ietf.org/doc/html/rfc2783">RFC 2783</a>.</p>
+<p>Here is an example configuration of a 1 <abbr title="Pulse Per Second">PPS</abbr> device in Statime:
 <div class="language-toml highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">[[source]]</span>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"pps"</span>
 </span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"/dev/pps0"</span>
@@ -1228,10 +1228,10 @@ GPSd is able to interpret <abbr title="Global Positioning System">GPS</abbr> sig
 </span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="n">precision</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1e-7</span>
 </span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">period</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.1</span>
 </span></code></pre></div></p>
-<p>You may need to provide the user that ntpd-rs will run as the permissions to read from this device. Assuming you installed from our packages, you can do this by adding the following udev rule (typically put in a place like <code>/etc/udev/rules.d/99-ntpd-rs-pps.rules</code>):
-<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>KERNEL=="pps0", GROUP="ntpd-rs", MODE="0640"
+<p>You may need to provide the user that Statime will run as the permissions to read from this device. Assuming you installed from our packages, you can do this by adding the following udev rule (typically put in a place like <code>/etc/udev/rules.d/99-statime-pps.rules</code>):
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>KERNEL=="pps0", GROUP="statime", MODE="0640"
 </span></code></pre></div>
-This rule ensures that the pps0 device allows read access from the <code>ntpd-rs</code> group once it is created by udev at boot. To apply it without having to reboot run
+This rule ensures that the pps0 device allows read access from the <code>statime</code> group once it is created by udev at boot. To apply it without having to reboot run
 <div class="language-sh highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>sudo<span class="w"> </span>udevadm<span class="w"> </span>control<span class="w"> </span>--reload
 </span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>sudo<span class="w"> </span>udevadm<span class="w"> </span>trigger<span class="w"> </span>/dev/pps0
 </span></code></pre></div></p>

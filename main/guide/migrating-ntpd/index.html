@@ -712,7 +712,7 @@
   <span class="md-ellipsis">
     
   
-    Hardening ntpd-rs
+    Hardening Statime
   
 
     
@@ -1208,18 +1208,18 @@
 
 
 <h1 id="migrating-from-ntpd">Migrating from ntpd</h1>
-<p>Both <a href="https://www.ntp.org/">ntpd</a>, the <abbr title="Network Time Protocol">NTP</abbr> reference implementation, and ntpd-rs can serve a similar role on Unix systems. This is a guide for converting a ntpd configuration into a ntpd-rs configuration. We assume some experience with the <a href="https://www.ntp.org/documentation/4.2.8-series/comdex/">ntpd configuration format</a>. A user with no or little ntpd experience may be better of following our <a href="../getting-started/">getting started guide</a>.</p>
-<p>Configuration for ntpd uses a custom format that functions as a list of commands. In contrast, ntpd-rs uses a configuration file in the <code>.toml</code> format that gives values to properties. That means that in most cases fields cannot be repeated. Comments can be added by starting them with a <code>#</code>. The remainder of the line is then ignored.</p>
-<p>An <code>ntpd-rs</code> configuration can be validated with <code>statime validate -c &lt;path&gt;</code>. This will check all field names, and in some cases validates that a value is within the range of valid values for that property.</p>
-<p>This guide will not go into detail on all of ntpd's configuration directives, but rather focus on those most important for successful migration. If a particular directive is not mentioned here, there may still be ntpd-rs options in the <a href="../../man/statime.toml.5/">configuration reference</a> that achieve the desired effect. Note that not all functionality of ntpd is currently supported, a short overview of major differences is given <a href="#unsupported-features">at the end of this document</a>.</p>
+<p>Both <a href="https://www.ntp.org/">ntpd</a>, the <abbr title="Network Time Protocol">NTP</abbr> reference implementation, and Statime can serve a similar role on Unix systems. This is a guide for converting a ntpd configuration into a Statime configuration. We assume some experience with the <a href="https://www.ntp.org/documentation/4.2.8-series/comdex/">ntpd configuration format</a>. A user with no or little ntpd experience may be better of following our <a href="../getting-started/">getting started guide</a>.</p>
+<p>Configuration for ntpd uses a custom format that functions as a list of commands. In contrast, Statime uses a configuration file in the <code>.toml</code> format that gives values to properties. That means that in most cases fields cannot be repeated. Comments can be added by starting them with a <code>#</code>. The remainder of the line is then ignored.</p>
+<p>A Statime configuration can be validated with <code>statime validate -c &lt;path&gt;</code>. This will check all field names, and in some cases validates that a value is within the range of valid values for that property.</p>
+<p>This guide will not go into detail on all of ntpd's configuration directives, but rather focus on those most important for successful migration. If a particular directive is not mentioned here, there may still be Statime options in the <a href="../../man/statime.toml.5/">configuration reference</a> that achieve the desired effect. Note that not all functionality of ntpd is currently supported, a short overview of major differences is given <a href="#unsupported-features">at the end of this document</a>.</p>
 <h2 id="time-sources">Time sources</h2>
-<p>The <code>server</code> and <code>pool</code> commands have a direct equivalent in ntpd-rs:</p>
+<p>The <code>server</code> and <code>pool</code> commands have a direct equivalent in Statime:</p>
 <div class="language-toml highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># ntpd</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">server</span><span class="w"> </span><span class="n">0</span><span class="p">.</span><span class="n">pool</span><span class="p">.</span><span class="n">ntp</span><span class="p">.</span><span class="n">org</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">server</span><span class="w"> </span><span class="n">1</span><span class="p">.</span><span class="n">pool</span><span class="p">.</span><span class="n">ntp</span><span class="p">.</span><span class="n">org</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">pool</span><span class="w"> </span><span class="n">pool</span><span class="p">.</span><span class="n">ntp</span><span class="p">.</span><span class="n">org</span>
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># ntpd-rs</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># statime</span>
 </span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="k">[[source]]</span>
 </span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"server"</span>
 </span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">address</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"0.pool.ntp.org"</span>
@@ -1233,32 +1233,32 @@
 </span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="n">address</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"pool.ntp.org"</span>
 </span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="n">count</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">4</span>
 </span></code></pre></div>
-<p>A source in <code>pool</code> mode must explicitly define an integer <code>count</code>, the maximum number of connections from this pool. The ntpd-rs daemon will actively try to keep the pool "filled": new connections will be spun up if a source from the pool is unreachable.</p>
-<p>The symmetric and broadcasting association modes are deliberately not supported in ntpd-rs because these modes have security issues. The <code>peer</code> command can be substituted with a standard <code>server</code> source. For the <code>broadcast</code> command, configuring the <abbr title="Network Time Protocol">NTP</abbr> server via DHCP instead may be an alternative</p>
-<p>There is no direct equivalent of ntpd's <code>maxpoll</code> and <code>minpoll</code> flags that can be configured on a per-source basis. Instead, ntpd-rs defines poll interval bounds globally for all time sources:
+<p>A source in <code>pool</code> mode must explicitly define an integer <code>count</code>, the maximum number of connections from this pool. The Statime daemon will actively try to keep the pool "filled": new connections will be spun up if a source from the pool is unreachable.</p>
+<p>The symmetric and broadcasting association modes are deliberately not supported in Statime because these modes have security issues. The <code>peer</code> command can be substituted with a standard <code>server</code> source. For the <code>broadcast</code> command, configuring the <abbr title="Network Time Protocol">NTP</abbr> server via DHCP instead may be an alternative</p>
+<p>There is no direct equivalent of ntpd's <code>maxpoll</code> and <code>minpoll</code> flags that can be configured on a per-source basis. Instead, Statime defines poll interval bounds globally for all time sources:
 <div class="language-toml highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">[source-defaults]</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">poll-interval-limits</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">min</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="err">&lt;minpoll&gt;, max = &lt;maxpoll&gt; }</span>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">initial-poll-interval</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="err">&lt;desired initial poll interval&gt;</span>
 </span></code></pre></div></p>
-<p>There is no support for bursting in ntpd-rs yet, but the ntpd-rs algorithm is able to synchronize much more quickly (with fewer measurements) than ntpd's algorithm. Therefore, if any bursting directive (<code>burst</code> or <code>iburst</code>) is present, these usually can be ignored when translating configurations. In some cases, if strict custom poll limits are in place, these may need to be relaxed.</p>
+<p>There is no support for bursting in Statime yet, but the Statime algorithm is able to synchronize much more quickly (with fewer measurements) than ntpd's algorithm. Therefore, if any bursting directive (<code>burst</code> or <code>iburst</code>) is present, these usually can be ignored when translating configurations. In some cases, if strict custom poll limits are in place, these may need to be relaxed.</p>
 <h3 id="reference-clocks">Reference clocks</h3>
-<p>The current version of ntpd-rs does not yet support local reference clocks, but this feature is on our roadmap. If you are interested in migrating a configuration using local reference clocks, we would be interested in hearing the details. This information will help guide our implementation effort.</p>
+<p>The current version of Statime does not yet support local reference clocks, but this feature is on our roadmap. If you are interested in migrating a configuration using local reference clocks, we would be interested in hearing the details. This information will help guide our implementation effort.</p>
 <h2 id="time-synchronization-options">Time synchronization options</h2>
-<p>The minimum number of time sources needed for time synchronization in ntpd-rs is configured through <code>minimum-agreeing-sources</code>:
+<p>The minimum number of time sources needed for time synchronization in Statime is configured through <code>minimum-agreeing-sources</code>:
 <div class="language-toml highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">[synchronization]</span>
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">minimum-agreeing-sources</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="err">&lt;minsources&gt;</span>
 </span></code></pre></div>
 If fewer agreeing source are available, no synchronization is performed and the clock will drift. This option is a combination of ntpd's <code>minclock</code> and <code>minsane</code>. Its default value is 3, the recommended value from a security perspective. In ntpd, a default of 3 is used for <code>minclock</code> and 1 for <code>minsane</code>.</p>
-<p>Through the <code>tinker</code> command's <code>step</code> and <code>stepout</code> flags, ntpd allows limiting of the maximum change in time made. Although not entirely the same in functionality, ntpd-rs allows similar restrictions to be enforced through a number of panic thresholds. Steps at startup are controlled through the <code>startup-panic-threshold</code>, whilst steps during normal operation are controlled with <code>single-step-panic-threshold</code> and <code>accumulated-step-panic-threshold</code>.
+<p>Through the <code>tinker</code> command's <code>step</code> and <code>stepout</code> flags, ntpd allows limiting of the maximum change in time made. Although not entirely the same in functionality, Statime allows similar restrictions to be enforced through a number of panic thresholds. Steps at startup are controlled through the <code>startup-panic-threshold</code>, whilst steps during normal operation are controlled with <code>single-step-panic-threshold</code> and <code>accumulated-step-panic-threshold</code>.
 <div class="language-toml highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">[synchronization]</span>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">single-step-panic-threshold</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1000</span>
 </span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">startup-step-panic-threshold</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">forward</span><span class="p">=</span><span class="s2">"inf"</span><span class="p">,</span><span class="w"> </span><span class="n">backward</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="mi">86400</span><span class="w"> </span><span class="p">}</span>
 </span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">accumulated-step-panic-threshold</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"inf"</span>
 </span></code></pre></div></p>
-<p>ntpd and ntpd-rs use different algorithms for synchronizing the time. This means that options for tuning filtering of the time differ significantly, and we cannot offer precise guidance on how to translate the ntpd parameters to values for ntpd-rs. When migrating a configuration that tunes ntpd's algorithm, one should take the intent of the tuning and use that as guidance when choosing which of ntpd-rs's <a href="../../man/statime.toml.5/#synchronization">time synchronization options</a> to change.</p>
+<p>ntpd and Statime use different algorithms for synchronizing the time. This means that options for tuning filtering of the time differ significantly, and we cannot offer precise guidance on how to translate the ntpd parameters to values for Statime. When migrating a configuration that tunes ntpd's algorithm, one should take the intent of the tuning and use that as guidance when choosing which of Statime's <a href="../../man/statime.toml.5/#synchronization">time synchronization options</a> to change.</p>
 <h2 id="server-configuration-access-control">Server Configuration &amp; Access Control</h2>
 <p>The <a href="https://www.ntp.org/documentation/4.2.8-series/accopt/"><code>restrict</code> command</a> is used in ntpd to deny requests from a client. In ntpd this is a global setting. A flag configures what happens with connections from this client. For instance, <code>ignore</code> will silently ignore the request, while <code>kod</code> sends a response to the client that notifies it that its request is denied.</p>
-<p>This logic is expressed differently in ntpd-rs. A specific server can be configured to have a <code>denylist</code> and an <code>allowlist</code>.
+<p>This logic is expressed differently in Statime. A specific server can be configured to have a <code>denylist</code> and an <code>allowlist</code>.
 The subnets to allow or deny must be specified in <abbr title="Classless Inter-Domain Routing">CIDR</abbr> notation
 (an IP address followed by a slash and the number of masked bits, for example <code>127.0.0.1/8</code> or <code>192.168.1.1/24</code>)</p>
 <div class="language-toml highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">[[server]]</span>
@@ -1278,25 +1278,25 @@ The subnets to allow or deny must be specified in <abbr title="Classless Inter-D
 </span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="p">]</span>
 </span><span id="__span-4-16"><a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="n">action</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"deny"</span>
 </span></code></pre></div>
-<p>The allow and deny list configurations are both optional in ntpd-rs. By default, if a server is configured it will accept traffic from anywhere. When configuring both allow and deny lists, ntpd-rs will first check if a remote is on the deny list. Only if this is not the case will the allow list be considered.</p>
+<p>The allow and deny list configurations are both optional in Statime. By default, if a server is configured it will accept traffic from anywhere. When configuring both allow and deny lists, Statime will first check if a remote is on the deny list. Only if this is not the case will the allow list be considered.</p>
 <p>The <code>allowlist.action</code> and <code>denylist.action</code> properties can have two values:</p>
 <ul>
 <li><code>ignore</code> corresponds to ntpd's <code>ignore</code> and silently ignores the request</li>
 <li><code>deny</code> corresponds to ntpd's <code>kod</code> and sends a deny kiss-o'-death packet</li>
 </ul>
-<p>The stratum can be configured in ntpd-rs with the <code>local-stratum</code> key:
+<p>The stratum can be configured in Statime with the <code>local-stratum</code> key:
 <div class="language-toml highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="k">[synchronization]</span>
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">local-stratum</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="err">&lt;stratum&gt;</span>
 </span></code></pre></div></p>
 <h2 id="unsupported-features">Unsupported features</h2>
-<p>Not all functionality in ntpd currently has an equivalent in ntpd-rs. In particular, the following major features currently don't have good alternatives in ntpd-rs:</p>
+<p>Not all functionality in ntpd currently has an equivalent in Statime. In particular, the following major features currently don't have good alternatives in Statime:</p>
 <ul>
 <li>Local hardware devices as time sources.</li>
 <li>Support for <abbr title="Network Time Protocol">NTP</abbr> MAC authentication.</li>
 <li>Marking subsets of sources as more trusted than others</li>
 <li>Protocol modes beside server and client</li>
 <li>Bursting
-If any of these features are critical for your use case, ntpd-rs might not be an option for you yet. Please let us know if you miss these features or want to sponsor any of them, as this helps us prioritise our work.</li>
+If any of these features are critical for your use case, Statime might not be an option for you yet. Please let us know if you miss these features or want to sponsor any of them, as this helps us prioritise our work.</li>
 </ul>
 
 

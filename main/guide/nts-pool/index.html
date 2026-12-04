@@ -690,7 +690,7 @@
   <span class="md-ellipsis">
     
   
-    Hardening ntpd-rs
+    Hardening Statime
   
 
     
@@ -1169,9 +1169,9 @@ securing the communication between <abbr title="Network Time Protocol">NTP</abbr
 pool for servers supporting <abbr title="Network Time Security">NTS</abbr> has recently been set up at
 <a href="https://experimental.ntspooltest.org/">https://experimental.ntspooltest.org/</a></p>
 <h2 id="using-the-srv-variant-of-the-pool">Using the SRV variant of the pool</h2>
-<p>NTPD-rs versions 1.8.0 and later support using the SRV variant of the
-experimental pool. They can use the pool by adding the following source to
-their configuration:
+<p>Statime versions 1.8.0 (still called ntpd-rs at that time) and later support 
+using the SRV variant of the experimental pool. They can use the pool by adding 
+the following source to their configuration:
 <div class="language-toml highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">[[source]]</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"nts-pool"</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">enable-srv-resolution</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
@@ -1179,16 +1179,17 @@ their configuration:
 </span></code></pre></div></p>
 <p>Note that SRV pool support is still experimental and usage of it may trigger bugs.</p>
 <h2 id="participating-in-the-nts-pool">Participating in the <abbr title="Network Time Security">NTS</abbr> pool</h2>
-<p>NTPD-rs versions newer than 1.7.0-alpha.20251003 support being added to this
-pool. This guide will assume you are running a version more recent than this,
-and have already setup an <abbr title="Network Time Security">NTS</abbr> server using the instructions in <a href="../nts/">our <abbr title="Network Time Security">NTS</abbr> guide</a>.</p>
+<p>Statime versions newer than 1.7.0-alpha.20251003 (still called ntpd-rs at that 
+time) support being added to this pool. This guide will assume you are running 
+a version more recent than this, and have already setup an <abbr title="Network Time Security">NTS</abbr> server using the 
+instructions in <a href="../nts/">our <abbr title="Network Time Security">NTS</abbr> guide</a>.</p>
 <h3 id="adding-your-server">Adding your server</h3>
 <p>To add an <abbr title="Network Time Security">NTS</abbr> server to the pool, on the pool website add the domain name of
 the server on the <code>Time sources</code> page after logging in. The pool will give you
 an authentication key the pool will use to authenticate itself to your <abbr title="Network Time Security">NTS</abbr>
-server. This key will need to be added to the ntpd-rs configuration to allow
+server. This key will need to be added to the Statime configuration to allow
 the pool to handle <abbr title="Network Time Security">NTS</abbr> key exchange connections for your server.</p>
-<p>To add this key, modify the ntpd-rs configuration at <code>/etc/statime/statime.toml</code>,
+<p>To add this key, modify the Statime configuration at <code>/etc/statime/statime.toml</code>,
 adding to the <code>[[nts-ke-server]]</code> section the following:
 <div class="language-toml highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">accepted-pool-authentication-tokens</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"&lt;YOUR TOKEN HERE&gt;"</span><span class="p">]</span>
 </span></code></pre></div></p>

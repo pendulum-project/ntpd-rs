@@ -14,11 +14,11 @@
 . ftr VB CB
 . ftr VBI CBI
 .\}
-.TH "STATIME-DAEMON" "8" "" "ntpd-rs 2.0.0-alpha.20261113" "ntpd-rs"
+.TH "STATIME-DAEMON" "8" "" "Statime 2.0.0-alpha.20261113" "Statime"
 .hy
 .SH NAME
 .PP
-\f[V]statime-daemon\f[R] - ntpd-rs Network Time Protocol service daemon
+\f[V]statime-daemon\f[R] - Statime Time Synchronization Daemon
 .SH SYNOPSIS
 .PP
 \f[V]statime-daemon\f[R] [\f[V]-c\f[R] \f[I]path\f[R]] [\f[V]-l\f[R]
@@ -33,11 +33,10 @@
 \f[V]statime-daemon\f[R] \f[V]-v\f[R]
 .SH DESCRIPTION
 .PP
-\f[V]statime-daemon\f[R] is the Network Time Protocol (NTP) service
-daemon for ntpd-rs, an NTP implementation with a focus on security and
-stability.
-The \f[V]statime-daemon\f[R] can be configured as both an NTP client and
-an NTP server.
+\f[V]statime-daemon\f[R] is the time synchronization service daemon for
+Statime, an implementation with a focus on security and stability.
+The \f[V]statime-daemon\f[R] can be configured as both a client and
+server for different protocols, including NTP and CSPTP.
 The daemon also works with the Network Time Security (NTS) protocol.
 Details of the configuration of the daemon and implementation details
 can be found in statime.toml(5), where several concepts of the
@@ -46,7 +45,7 @@ statime-daemon are also explained.
 .TP
 \f[V]-c\f[R] \f[I]path\f[R], \f[V]--config\f[R]=\f[I]path\f[R]
 The configuration file path for the statime-daemon where settings for
-the configuration of ntpd-rs are stored.
+the configuration of Statime are stored.
 If not specified the default configuration file is
 \f[V]/etc/statime/statime.toml\f[R].
 .TP

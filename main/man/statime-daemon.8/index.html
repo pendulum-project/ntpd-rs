@@ -602,7 +602,7 @@
   <span class="md-ellipsis">
     
   
-    Hardening ntpd-rs
+    Hardening Statime
   
 
     
@@ -1041,27 +1041,28 @@
 
 
 <!-- ---
-title: STATIME-DAEMON(8) ntpd-rs 2.0.0-alpha.20261113 | ntpd-rs
+title: STATIME-DAEMON(8) Statime 2.0.0-alpha.20261113 | Statime
 --- -->
 
 <h1 id="name">NAME</h1>
-<p><code>statime-daemon</code> - ntpd-rs Network Time Protocol service daemon</p>
+<p><code>statime-daemon</code> - Statime Time Synchronization Daemon</p>
 <h1 id="synopsis">SYNOPSIS</h1>
 <p><code>statime-daemon</code> [<code>-c</code> <em>path</em>] [<code>-l</code> <em>loglevel</em>] <br />
 <code>statime-daemon</code> <code>-h</code> <br />
 <code>statime-daemon</code> <code>-v</code></p>
 <h1 id="description">DESCRIPTION</h1>
-<p><code>statime-daemon</code> is the Network Time Protocol (<abbr title="Network Time Protocol">NTP</abbr>) service daemon for ntpd-rs, an
-<abbr title="Network Time Protocol">NTP</abbr> implementation with a focus on security and stability. The <code>statime-daemon</code> can
-be configured as both an <abbr title="Network Time Protocol">NTP</abbr> client and an <abbr title="Network Time Protocol">NTP</abbr> server. The daemon also works
-with the Network Time Security (<abbr title="Network Time Security">NTS</abbr>) protocol. Details of the configuration
-of the daemon and implementation details can be found in statime.toml(5), where
-several concepts of the statime-daemon are also explained.</p>
+<p><code>statime-daemon</code> is the time synchronization service daemon for Statime, an
+implementation with a focus on security and stability. The <code>statime-daemon</code> can
+be configured as both a client and server for different protocols, including 
+<abbr title="Network Time Protocol">NTP</abbr> and CSPTP. The daemon also works with the Network Time Security (<abbr title="Network Time Security">NTS</abbr>) 
+protocol. Details of the configuration of the daemon and implementation details 
+can be found in statime.toml(5), where several concepts of the statime-daemon 
+are also explained.</p>
 <h1 id="options">OPTIONS</h1>
 <dl>
 <dt><code>-c</code> <em>path</em>, <code>--config</code>=<em>path</em></dt>
 <dd>The configuration file path for the statime-daemon where settings for the
-configuration of ntpd-rs are stored. If not specified the default
+configuration of Statime are stored. If not specified the default
 configuration file is <code>/etc/statime/statime.toml</code>.</dd>
 <dt><code>-h</code>, <code>--help</code></dt>
 <dd>Display usage instructions.</dd>

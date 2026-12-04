@@ -602,7 +602,7 @@
   <span class="md-ellipsis">
     
   
-    Hardening ntpd-rs
+    Hardening Statime
   
 
     
@@ -1262,11 +1262,11 @@ needed please ask us.</p>
 <h3 id="actors">Actors</h3>
 <p>We model the following actors:</p>
 <ul>
-<li>System Admin: Administrator of the system running ntpd-rs</li>
-<li>System User: Non-administrator user of the system running ntpd-rs</li>
+<li>System Admin: Administrator of the system running Statime</li>
+<li>System User: Non-administrator user of the system running Statime</li>
 <li>Reference Source: A remote time server we use as a source for our time.</li>
 <li>External Client: A remote user that is allowed to use this instance of
-  ntpd-rs to receive time.</li>
+  Statime to receive time.</li>
 <li>Anonymous: Any other party</li>
 </ul>
 <h3 id="assets">Assets</h3>
@@ -1678,7 +1678,7 @@ needed please ask us.</p>
 <h2 id="data-flow-diagram">Data flow diagram</h2>
 <p><img alt="" src="../flowdiagram.svg" /></p>
 <ul>
-<li>The security boundaries between the admin and system users and ntpd-rs run
+<li>The security boundaries between the admin and system users and Statime run
   through the Unix sockets used for communication.</li>
 <li>The security boundaries for reference sources and external clients run
   through the network sockets used for communication.</li>
