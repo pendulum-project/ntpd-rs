@@ -4,7 +4,9 @@ use std::{
 };
 
 use crate::{
-    daemon::{Config, ObservableState, config::CliArg, tracing::LogLevel},
+    daemon::{
+        Config, ObservableState, config::CliArg, observer::ObservableDrivenLink, tracing::LogLevel,
+    },
     force_sync,
 };
 use tokio::runtime::Builder;
@@ -400,23 +402,39 @@ async fn print_spawners(observe_socket: PathBuf) -> Result<ExitCode, std::io::Er
         };
 
     for spawner in output.spawners {
-        println!("{:?}", spawner.id);
-        println!("\tSpawn state: {:?}", spawner.spawn_state);
-
-        println!("\tCurrent timeout: {:?}", spawner.current_timeout);
-
-        println!("\tLast spawn: {:?}", spawner.last_spawn);
-
-        if !spawner.driven_links.is_empty() {
-            println!("\tLinks:");
-            for link in spawner.driven_links {
-                println!("\t\t{}: {:?}", link.source_type, link.link_id);
-            }
+        let link_info = if spawner.desired_links > 1 {
+            &format!(" {}/{}", spawner.driven_links.len(), spawner.desired_links)
+        } else {
+            ""
+        };
+        println!(
+            "{}. {}{}: {}",
+            spawner.id, spawner.kind, link_info, spawner.name
+        );
+        for link in spawner.driven_links {
+            print_link(&link);
         }
         println!();
     }
 
     Ok(ExitCode::SUCCESS)
+}
+
+fn print_link(link: &ObservableDrivenLink) {
+    println!(
+        "{} ({})",
+        link.network_address.as_ref().unwrap_or(&link.name),
+        if link.active { "Active" } else { "Inactive" }
+    );
+    println!("\tOffset:\t\t{:+.6}", link.offset);
+    println!(
+        "\tDelay:\t\t±{:.6}",
+        link.delay.unwrap_or(statime_base::Duration::ZERO)
+    );
+    println!(
+        "\tPoll interval:\t{:.6?}",
+        link.request_interval.unwrap_or(core::time::Duration::ZERO)
+    );
 }
 
 #[cfg(test)]
