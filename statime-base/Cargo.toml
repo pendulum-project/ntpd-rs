@@ -1,7 +1,7 @@
 [package]
 name = "statime-base"
 description = "Foundational types and traits for the statime time synchronization ecosystem."
-version = "0.1.1"
+version = "0.2.0"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
