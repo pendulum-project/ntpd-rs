@@ -25,7 +25,7 @@ use tokio::{
 use crate::daemon::{
     clock::NtpClockWrapper,
     nts_key_provider::{self, KeysetConfig},
-    observer::{ObservableDrivenLink, ObservableSpawnerState},
+    observer::{ObservableDrivenLink, ObservableServerState, ObservableSpawnerState},
     spawn::{
         CreationParameters, LinkTerminationReason, SpawnFailureReason, Spawner, SpawnerId,
         TrySpawnFuture,
@@ -53,6 +53,18 @@ impl LinkDriverHandle for DummyDriverHandle {
             last_request: None,
             request_interval: None,
         }
+    }
+}
+
+pub trait ServerHandle: Send + 'static {
+    fn observe(&self) -> ObservableServerState;
+}
+
+pub struct DummyServerHandle;
+
+impl ServerHandle for DummyServerHandle {
+    fn observe(&self) -> ObservableServerState {
+        ObservableServerState::None
     }
 }
 
@@ -99,7 +111,7 @@ struct SystemState<TimeController: StdController> {
     waker: Option<Waker>,
     driven_links: HashMap<LinkId, LinkData<TimeController::Link<Arc<TimeController>>>>,
     spawners: HashMap<SpawnerId, SpawnerData<TimeController>>,
-    servers: HashMap<ServerId, JoinHandle<()>>,
+    servers: HashMap<ServerId, ServerData>,
 }
 
 impl<TimeController: StdController> Default for SystemState<TimeController> {
@@ -111,6 +123,11 @@ impl<TimeController: StdController> Default for SystemState<TimeController> {
             servers: HashMap::new(),
         }
     }
+}
+
+struct ServerData {
+    handle: Box<dyn ServerHandle>,
+    task: JoinHandle<()>,
 }
 
 struct LinkData<Link> {
@@ -330,7 +347,7 @@ impl<TimeController: StdController + Send + Sync> System<TimeController> {
                 // Check for servers that have gone.
                 state
                     .servers
-                    .retain(|_, joinhandle| Pin::new(joinhandle).poll(cx).is_pending());
+                    .retain(|_, server| Pin::new(&mut server.task).poll(cx).is_pending());
 
                 // Check for sources that have gone.
                 state.driven_links.retain(|&link_id, driven_link| {
@@ -546,6 +563,15 @@ impl<TimeController: StdController + Send + Sync> System<TimeController> {
             .collect()
     }
 
+    pub fn servers(&self) -> Vec<ObservableServerState> {
+        let state = self.state.lock().unwrap();
+        state
+            .servers
+            .values()
+            .map(|server| server.handle.observe())
+            .collect()
+    }
+
     pub fn clocks(&self) -> HashMap<String, TimeSnapshot> {
         let mut clocks = HashMap::new();
         if let Ok(snapshot) = self.controller.clock_snapshot(self.system_clock_id) {
@@ -558,13 +584,17 @@ impl<TimeController: StdController + Send + Sync> System<TimeController> {
         self.managers.ntp_manager.observe()
     }
 
-    pub async fn add_server<F: AsyncFnOnce(NtpClockWrapper, &SystemManagers) -> JoinHandle<()>>(
+    pub async fn add_server<
+        F: AsyncFnOnce(NtpClockWrapper, &SystemManagers) -> (Box<dyn ServerHandle>, JoinHandle<()>),
+    >(
         &self,
         create: F,
     ) {
-        let server_handle = create(self.system_clock.clone(), &self.managers).await;
+        let (handle, task) = create(self.system_clock.clone(), &self.managers).await;
         let mut state = self.state.lock().unwrap();
-        state.servers.insert(ServerId::new(), server_handle);
+        state
+            .servers
+            .insert(ServerId::new(), ServerData { handle, task });
         if let Some(waker) = state.waker.take() {
             waker.wake();
         }

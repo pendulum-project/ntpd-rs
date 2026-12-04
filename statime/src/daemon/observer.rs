@@ -26,6 +26,7 @@ pub struct ObservableState {
     pub system: SystemSnapshot,
     pub sources: Vec<ObservableSourceState>,
     pub old_servers: Vec<OldObservableServerState>,
+    pub servers: Vec<ObservableServerState>,
     pub spawners: Vec<ObservableSpawnerState>,
     pub clocks: HashMap<String, TimeSnapshot>,
     pub global_ntp: NtpSnapshot,
@@ -128,6 +129,28 @@ impl From<&ServerData> for OldObservableServerState {
             stats: ServerStats::default(),
         }
     }
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(tag = "type")]
+pub enum ObservableServerState {
+    Ntp {
+        address: SocketAddr,
+        received_packets: u64,
+        accepted_packets: u64,
+        denied_packets: u64,
+        ignored_packets: u64,
+        rate_limited_packets: u64,
+        response_send_errors: u64,
+        nts_received_packets: u64,
+        nts_accepted_packets: u64,
+        nts_denied_packets: u64,
+        nts_rate_limited_packets: u64,
+        nts_nak_packets: u64,
+    },
+    Ntske {},
+    Csptp {},
+    None,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -265,6 +288,7 @@ async fn handle_connection<
         sources: Vec::new(),
         system: SystemSnapshot::default(),
         old_servers: Vec::new(),
+        servers: system.servers(),
         spawners: system.spawners(),
         clocks: system.clocks(),
         global_ntp: system.ntp_state(),

@@ -17,6 +17,10 @@ use timestamped_socket::socket::{RecvResult, open_ip};
 use tokio::task::JoinHandle;
 use tracing::{Instrument, Span, debug, instrument, warn};
 
+use crate::daemon::system::ServerHandle;
+
+use super::observer::ObservableServerState;
+
 #[derive(Debug, PartialEq, Eq, Clone)]
 pub struct ServerConfig {
     pub listen: SocketAddr,
@@ -67,19 +71,22 @@ impl From<ServerConfig> for statime_ntp::ServerConfig {
 // Maximum size of udp packet we handle
 const MAX_PACKET_SIZE: usize = 1024;
 
-#[derive(Default, Debug, Clone, Serialize, Deserialize)]
-pub struct ServerStats {
-    pub received_packets: Counter,
-    pub accepted_packets: Counter,
-    pub denied_packets: Counter,
-    pub ignored_packets: Counter,
-    pub rate_limited_packets: Counter,
-    pub response_send_errors: Counter,
-    pub nts_received_packets: Counter,
-    pub nts_accepted_packets: Counter,
-    pub nts_denied_packets: Counter,
-    pub nts_rate_limited_packets: Counter,
-    pub nts_nak_packets: Counter,
+#[derive(Default, Debug, Clone)]
+pub struct ServerStats(Arc<ServerStatsData>);
+
+#[derive(Default, Debug)]
+struct ServerStatsData {
+    received_packets: Counter,
+    accepted_packets: Counter,
+    denied_packets: Counter,
+    ignored_packets: Counter,
+    rate_limited_packets: Counter,
+    response_send_errors: Counter,
+    nts_received_packets: Counter,
+    nts_accepted_packets: Counter,
+    nts_denied_packets: Counter,
+    nts_rate_limited_packets: Counter,
+    nts_nak_packets: Counter,
 }
 
 impl ServerStatHandler for ServerStats {
@@ -90,23 +97,23 @@ impl ServerStatHandler for ServerStats {
         reason: ServerReason,
         response: ServerResponse,
     ) {
-        self.received_packets.inc();
+        self.0.received_packets.inc();
 
         match (response, reason) {
-            (ServerResponse::ProvideTime, _) => self.accepted_packets.inc(),
-            (ServerResponse::Ignore, ServerReason::RateLimit) => self.rate_limited_packets.inc(),
-            (ServerResponse::Ignore, _) => self.ignored_packets.inc(),
-            (ServerResponse::Deny, _) => self.denied_packets.inc(),
-            (ServerResponse::NTSNak, _) => self.nts_nak_packets.inc(),
+            (ServerResponse::ProvideTime, _) => self.0.accepted_packets.inc(),
+            (ServerResponse::Ignore, ServerReason::RateLimit) => self.0.rate_limited_packets.inc(),
+            (ServerResponse::Ignore, _) => self.0.ignored_packets.inc(),
+            (ServerResponse::Deny, _) => self.0.denied_packets.inc(),
+            (ServerResponse::NTSNak, _) => self.0.nts_nak_packets.inc(),
         }
 
         if nts {
-            self.nts_received_packets.inc();
+            self.0.nts_received_packets.inc();
             match (response, reason) {
-                (ServerResponse::ProvideTime, _) => self.nts_accepted_packets.inc(),
-                (ServerResponse::Deny, _) => self.nts_denied_packets.inc(),
+                (ServerResponse::ProvideTime, _) => self.0.nts_accepted_packets.inc(),
+                (ServerResponse::Deny, _) => self.0.nts_denied_packets.inc(),
                 (ServerResponse::Ignore, ServerReason::RateLimit) => {
-                    self.nts_rate_limited_packets.inc();
+                    self.0.nts_rate_limited_packets.inc();
                 }
                 _ => { /* counted above */ }
             }
@@ -114,9 +121,9 @@ impl ServerStatHandler for ServerStats {
     }
 }
 
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Default)]
 pub struct Counter {
-    value: Arc<AtomicU64>,
+    value: AtomicU64,
 }
 
 impl Counter {
@@ -125,26 +132,32 @@ impl Counter {
     }
 
     pub fn get(&self) -> u64 {
-        self.value.as_ref().load(Ordering::Relaxed)
+        self.value.load(Ordering::Relaxed)
     }
 }
 
-impl Serialize for Counter {
-    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-    where
-        S: Serializer,
-    {
-        serializer.serialize_u64(self.get())
-    }
+#[derive(Debug, Clone)]
+struct NtpServerHandle {
+    address: SocketAddr,
+    stats: ServerStats,
 }
 
-impl<'de> Deserialize<'de> for Counter {
-    fn deserialize<D>(deserializer: D) -> Result<Counter, D::Error>
-    where
-        D: Deserializer<'de>,
-    {
-        let value = Arc::new(Deserialize::deserialize(deserializer)?);
-        Ok(Counter { value })
+impl ServerHandle for NtpServerHandle {
+    fn observe(&self) -> ObservableServerState {
+        ObservableServerState::Ntp {
+            address: self.address,
+            received_packets: self.stats.0.received_packets.get(),
+            accepted_packets: self.stats.0.accepted_packets.get(),
+            denied_packets: self.stats.0.denied_packets.get(),
+            ignored_packets: self.stats.0.ignored_packets.get(),
+            rate_limited_packets: self.stats.0.rate_limited_packets.get(),
+            response_send_errors: self.stats.0.response_send_errors.get(),
+            nts_received_packets: self.stats.0.nts_received_packets.get(),
+            nts_accepted_packets: self.stats.0.nts_accepted_packets.get(),
+            nts_denied_packets: self.stats.0.nts_denied_packets.get(),
+            nts_rate_limited_packets: self.stats.0.nts_rate_limited_packets.get(),
+            nts_nak_packets: self.stats.0.nts_nak_packets.get(),
+        }
     }
 }
 
@@ -161,19 +174,27 @@ impl<C: 'static + Clock<TAI> + Send> ServerTask<C> {
         server: Server<C>,
         config: ServerConfig,
         keyset: tokio::sync::watch::Receiver<Arc<KeySet>>,
-    ) -> JoinHandle<()> {
-        tokio::spawn(
-            (async move {
-                let mut process = ServerTask {
-                    config,
-                    keyset,
-                    server,
-                    stats: ServerStats::default(),
-                };
+    ) -> (Box<dyn ServerHandle + 'static>, JoinHandle<()>) {
+        let stats = ServerStats::default();
+        let handle = Box::new(NtpServerHandle {
+            address: config.listen,
+            stats: stats.clone(),
+        });
+        (
+            handle,
+            tokio::spawn(
+                (async move {
+                    let mut process = ServerTask {
+                        config,
+                        keyset,
+                        server,
+                        stats,
+                    };
 
-                process.serve().await;
-            })
-            .instrument(Span::current()),
+                    process.serve().await;
+                })
+                .instrument(Span::current()),
+            ),
         )
     }
 
@@ -231,7 +252,7 @@ impl<C: 'static + Clock<TAI> + Send> ServerTask<C> {
                                     if let Err(send_err) =
                                         socket.send_from_to(message, local_addr, source_addr).await
                                     {
-                                        self.stats.response_send_errors.inc();
+                                        self.stats.0.response_send_errors.inc();
                                         debug!(error=?send_err, "Could not send response packet");
                                     }
                                 }
@@ -370,7 +391,7 @@ mod tests {
             keyset.borrow().clone(),
         );
 
-        let join = ServerTask::spawn(server, config, keyset);
+        let (_, join) = ServerTask::spawn(server, config, keyset);
 
         let socket = open_ip(
             SocketAddr::new("127.0.0.1".parse().unwrap(), alloc_port()),

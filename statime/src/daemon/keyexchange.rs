@@ -11,7 +11,9 @@ use statime_ntp::{NtsServerConfig, tls_utils::Certificate};
 use tokio::{net::TcpListener, task::JoinHandle};
 use tracing::{Instrument, Span, debug, error, instrument};
 
-use super::exitcode;
+use crate::daemon::system::ServerHandle;
+
+use super::{exitcode, observer::ObservableServerState};
 
 #[derive(Debug, PartialEq, Eq, Clone)]
 pub struct NtsKeConfig {
@@ -28,20 +30,31 @@ pub struct NtsKeConfig {
     pub network_wait_period: std::time::Duration,
 }
 
+struct NtskeServerHandle {}
+
+impl ServerHandle for NtskeServerHandle {
+    fn observe(&self) -> ObservableServerState {
+        ObservableServerState::Ntske {}
+    }
+}
+
 #[instrument(level = tracing::Level::ERROR, name = "Nts Server", skip_all, fields(address = debug(nts_ke_config.listen)))]
 pub fn spawn(
     nts_ke_config: NtsKeConfig,
     keyset: tokio::sync::watch::Receiver<Arc<KeySet>>,
-) -> JoinHandle<()> {
-    tokio::spawn(
-        (async move {
-            let result = run_nts_ke(nts_ke_config, keyset).await;
+) -> (Box<dyn ServerHandle>, JoinHandle<()>) {
+    (
+        Box::new(NtskeServerHandle {}),
+        tokio::spawn(
+            (async move {
+                let result = run_nts_ke(nts_ke_config, keyset).await;
 
-            if let Err(e) = result {
-                tracing::error!("Abnormal termination of NTS KE server: {e}");
-            }
-        })
-        .instrument(Span::current()),
+                if let Err(e) = result {
+                    tracing::error!("Abnormal termination of NTS KE server: {e}");
+                }
+            })
+            .instrument(Span::current()),
+        ),
     )
 }
 
