@@ -148,7 +148,14 @@ pub enum ObservableServerState {
         nts_rate_limited_packets: u64,
         nts_nak_packets: u64,
     },
-    Ntske {},
+    Ntske {
+        address: SocketAddr,
+        requests: u64,
+        success: u64,
+        incompatible: u64,
+        error: u64,
+        timeout: u64,
+    },
     Csptp {
         received_packets: u64,
         accepted_packets: u64,

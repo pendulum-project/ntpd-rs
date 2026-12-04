@@ -11,7 +11,7 @@ use statime_ntp::{NtsServerConfig, tls_utils::Certificate};
 use tokio::{net::TcpListener, task::JoinHandle};
 use tracing::{Instrument, Span, debug, error, instrument};
 
-use crate::daemon::system::ServerHandle;
+use crate::daemon::{system::ServerHandle, util::Counter};
 
 use super::{exitcode, observer::ObservableServerState};
 
@@ -30,12 +30,34 @@ pub struct NtsKeConfig {
     pub network_wait_period: std::time::Duration,
 }
 
-struct NtskeServerHandle {}
+struct NtskeServerHandle {
+    address: SocketAddr,
+    stats: ServerStats,
+}
 
 impl ServerHandle for NtskeServerHandle {
     fn observe(&self) -> ObservableServerState {
-        ObservableServerState::Ntske {}
+        ObservableServerState::Ntske {
+            address: self.address,
+            requests: self.stats.0.requests.get(),
+            success: self.stats.0.success.get(),
+            incompatible: self.stats.0.incompatible.get(),
+            error: self.stats.0.error.get(),
+            timeout: self.stats.0.timeout.get(),
+        }
     }
+}
+
+#[derive(Debug, Clone, Default)]
+struct ServerStats(Arc<ServerStatsData>);
+
+#[derive(Debug, Default)]
+struct ServerStatsData {
+    requests: Counter,
+    success: Counter,
+    incompatible: Counter,
+    error: Counter,
+    timeout: Counter,
 }
 
 #[instrument(level = tracing::Level::ERROR, name = "Nts Server", skip_all, fields(address = debug(nts_ke_config.listen)))]
@@ -43,11 +65,16 @@ pub fn spawn(
     nts_ke_config: NtsKeConfig,
     keyset: tokio::sync::watch::Receiver<Arc<KeySet>>,
 ) -> (Box<dyn ServerHandle>, JoinHandle<()>) {
+    let stats = ServerStats::default();
+    let handle = Box::new(NtskeServerHandle {
+        address: nts_ke_config.listen,
+        stats: stats.clone(),
+    });
     (
-        Box::new(NtskeServerHandle {}),
+        handle,
         tokio::spawn(
             (async move {
-                let result = run_nts_ke(nts_ke_config, keyset).await;
+                let result = run_nts_ke(nts_ke_config, keyset, stats).await;
 
                 if let Err(e) = result {
                     tracing::error!("Abnormal termination of NTS KE server: {e}");
@@ -65,6 +92,7 @@ fn io_error(msg: &str) -> std::io::Error {
 async fn run_nts_ke(
     nts_ke_config: NtsKeConfig,
     keyset: tokio::sync::watch::Receiver<Arc<KeySet>>,
+    stats: ServerStats,
 ) -> std::io::Result<()> {
     let certificate_chain_file = std::fs::File::open(&nts_ke_config.certificate_chain_path)
         .map_err(|e| {
@@ -102,13 +130,18 @@ async fn run_nts_ke(
     })
     .map_err(std::io::Error::other)?;
 
-    run_key_exchange_server(keyset, key_exchange_server, nts_ke_config).await
+    run_key_exchange_server(keyset, key_exchange_server, nts_ke_config, stats).await
 }
 
+#[expect(
+    clippy::too_many_lines,
+    reason = "Most of this is a somewhat unwieldy match statement for classifying errors."
+)]
 async fn run_key_exchange_server(
     keyset: tokio::sync::watch::Receiver<Arc<KeySet>>,
     key_exchange_server: KeyExchangeServer,
     ke_config: NtsKeConfig,
+    stats: ServerStats,
 ) -> std::io::Result<()> {
     let key_exchange_server = Arc::new(key_exchange_server);
 
@@ -170,6 +203,8 @@ async fn run_key_exchange_server(
             let keyset = keyset.borrow().clone();
             let key_exchange_server = key_exchange_server.clone();
             let longlivedpermits = longlivedpermits.clone();
+            let stats = stats.clone();
+            stats.0.requests.inc();
 
             let fut = async move {
                 let result = key_exchange_server
@@ -183,10 +218,34 @@ async fn run_key_exchange_server(
 
             tokio::spawn(async move {
                 match tokio::time::timeout(ke_config.key_exchange_timeout, fut).await {
-                    Err(_) => tracing::debug!(?source_addr, "NTS KE timed out"),
-                    Ok(Err(err)) => tracing::debug!(?err, ?source_addr, "NTS KE failed"),
-                    Ok(Ok(None)) => tracing::debug!(?source_addr, "NTS KE completed"),
+                    Err(_) => {
+                        stats.0.timeout.inc();
+                        tracing::debug!(?source_addr, "NTS KE timed out");
+                    }
+                    Ok(Err(err)) => {
+                        match &err {
+                            statime_ntp::NtsError::IO(_)
+                            | statime_ntp::NtsError::Tls(_)
+                            | statime_ntp::NtsError::Dns(_) => stats.0.error.inc(),
+                            statime_ntp::NtsError::UnrecognizedCriticalRecord
+                            | statime_ntp::NtsError::Invalid
+                            | statime_ntp::NtsError::NoCookie
+                            | statime_ntp::NtsError::NoOverlappingProtocol
+                            | statime_ntp::NtsError::NoOverlappingAlgorithm
+                            | statime_ntp::NtsError::UnknownWarning(_)
+                            | statime_ntp::NtsError::Error(_)
+                            | statime_ntp::NtsError::AeadNotSupported(_)
+                            | statime_ntp::NtsError::IncorrectSizedKey
+                            | statime_ntp::NtsError::NotPermitted => stats.0.incompatible.inc(),
+                        }
+                        tracing::debug!(?err, ?source_addr, "NTS KE failed");
+                    }
+                    Ok(Ok(None)) => {
+                        stats.0.success.inc();
+                        tracing::debug!(?source_addr, "NTS KE completed");
+                    }
                     Ok(Ok(Some(((longlived_permit, io), (key_exchange_server, keyset))))) => {
+                        stats.0.success.inc();
                         if let Err(err) = key_exchange_server
                             .handle_longterm(io, || keyset.clone())
                             .await
