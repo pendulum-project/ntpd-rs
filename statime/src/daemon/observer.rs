@@ -149,7 +149,14 @@ pub enum ObservableServerState {
         nts_nak_packets: u64,
     },
     Ntske {},
-    Csptp {},
+    Csptp {
+        received_packets: u64,
+        accepted_packets: u64,
+        ignored_packets: u64,
+        partial_responses: u64,
+        internal_errors: u64,
+        send_errors: u64,
+    },
     None,
 }
 

@@ -1,10 +1,16 @@
-use std::{future::pending, sync::RwLock};
+use std::{
+    future::pending,
+    sync::{Arc, RwLock},
+};
 
-use statime_csptp::{CsptpManager, InternalState, ServerRecvResult, ServerSocket, serve};
+use statime_csptp::{
+    CsptpManager, InternalState, ServerReason, ServerRecvResult, ServerResponse, ServerSocket,
+    ServerStatHandler, serve,
+};
 use statime_netptp::{NetworkManager, OpenSocket, PtpAddressFamily};
 use tokio::task::JoinHandle;
 
-use crate::daemon::system::ServerHandle;
+use crate::daemon::{system::ServerHandle, util::Counter};
 
 use super::observer::ObservableServerState;
 
@@ -14,11 +20,49 @@ pub struct CsptpServerConfig {}
 
 struct ServerSocketWrapper<A: PtpAddressFamily>(OpenSocket<A>);
 
-struct CsptpServerHandle {}
+struct CsptpServerHandle {
+    stats: ServerStats,
+}
 
 impl ServerHandle for CsptpServerHandle {
     fn observe(&self) -> ObservableServerState {
-        ObservableServerState::Csptp {}
+        ObservableServerState::Csptp {
+            received_packets: self.stats.0.received_packets.get(),
+            accepted_packets: self.stats.0.accepted_packets.get(),
+            ignored_packets: self.stats.0.ignored_packets.get(),
+            partial_responses: self.stats.0.partial_responses.get(),
+            internal_errors: self.stats.0.internal_errors.get(),
+            send_errors: self.stats.0.send_errors.get(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Default)]
+struct ServerStats(Arc<ServerStatsData>);
+
+#[derive(Debug, Default)]
+struct ServerStatsData {
+    received_packets: Counter,
+    accepted_packets: Counter,
+    ignored_packets: Counter,
+    partial_responses: Counter,
+    internal_errors: Counter,
+    send_errors: Counter,
+}
+
+impl ServerStatHandler for ServerStats {
+    fn register(&mut self, reason: ServerReason, response: ServerResponse) {
+        self.0.received_packets.inc();
+        match response {
+            ServerResponse::Ignore => self.0.ignored_packets.inc(),
+            ServerResponse::PartialRepsonse => self.0.partial_responses.inc(),
+            ServerResponse::ProvideTime => self.0.accepted_packets.inc(),
+        }
+        match reason {
+            ServerReason::InternalError => self.0.internal_errors.inc(),
+            ServerReason::SendError => self.0.send_errors.inc(),
+            _ => {}
+        }
     }
 }
 
@@ -79,13 +123,17 @@ impl CsptpServerTask {
         network: NetworkManager<A>,
         _config: CsptpServerConfig,
     ) -> (Box<dyn ServerHandle>, JoinHandle<()>) {
+        let stats = ServerStats::default();
+        let handle = Box::new(CsptpServerHandle {
+            stats: stats.clone(),
+        });
         (
-            Box::new(CsptpServerHandle {}),
+            handle,
             tokio::spawn(async move {
                 let interface = network.open_general();
                 let socket = interface.listen_socket();
                 tracing::warn!("Spawned server");
-                serve(ServerSocketWrapper(socket), pending(), csptp_manager).await;
+                serve(ServerSocketWrapper(socket), pending(), csptp_manager, stats).await;
             }),
         )
     }

@@ -1,5 +1,6 @@
 use core::{future::poll_fn, task::Poll};
 
+use log::{debug, trace};
 use statime_wire::Timestamp;
 
 use crate::{
@@ -7,6 +8,49 @@ use crate::{
     messages::{CsptpMessage, MAX_MESSAGE_SIZE},
     platform::StateMutex,
 };
+
+/// The reason for a given response by the server.
+///
+/// Used for collecting stats through the [`ServerStatHandler`] trait.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum ServerReason {
+    /// Packet could not be parsed because it was malformed in some way
+    ParseError,
+    /// Internal error in the server
+    InternalError,
+    /// Error sending a message
+    SendError,
+    /// Configuration was used to decide response
+    Policy,
+}
+
+/// What response the server actually provided.
+///
+/// Used for collecting stats through the [`ServerStatHandler`] trait.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum ServerResponse {
+    /// Did not provide a response packet.
+    Ignore,
+    /// Sent only the event message but not the follow up with the required time.
+    PartialRepsonse,
+    /// Accepted packet and provided time to requestor
+    ProvideTime,
+}
+
+/// Handler for collecting stats on a server.
+pub trait ServerStatHandler {
+    /// Called by the server handle once per packet
+    fn register(&mut self, reason: ServerReason, response: ServerResponse);
+}
+
+/// Dummy handler which does nothing.
+pub struct DummyStatHandler;
+
+impl ServerStatHandler for DummyStatHandler {
+    fn register(&mut self, _reason: ServerReason, _response: ServerResponse) {
+        // do nothing
+    }
+}
 
 /// Serve CSPTP on the provided socket.
 ///
@@ -16,6 +60,7 @@ pub async fn serve(
     mut socket: impl ServerSocket,
     shutdown: impl Future<Output = ()>,
     manager: &CsptpManager<impl StateMutex>,
+    mut stat_handler: impl ServerStatHandler,
 ) {
     let mut shutdown = core::pin::pin!(shutdown);
     loop {
@@ -49,11 +94,12 @@ pub async fn serve(
                     remote_addr,
                     local_addr,
                     timestamp,
+                    &mut stat_handler,
                 )
                 .await;
             }
-            Some(Err(_)) => {
-                // FIXME: Optionally log the errors
+            Some(Err(error)) => {
+                debug!("Problem receiving packet from interface: {error:?}");
             }
             None => break,
         }
@@ -67,14 +113,20 @@ async fn handle_packet<S: ServerSocket>(
     remote: S::Addr,
     local: S::Addr,
     timestamp: Timestamp,
+    stat_handler: &mut impl ServerStatHandler,
 ) {
     let Ok(message) = CsptpMessage::deserialize(packet) else {
-        // FIXME: Optionally log the errors
+        debug!("Message could not be parsed, ignoring");
+        stat_handler.register(ServerReason::ParseError, ServerResponse::Ignore);
         return;
     };
 
     if !message.is_request() {
-        // FIXME: Optionally log this
+        trace!(
+            "Received response in server, ignoring. This is expected if this machine also acts as a client."
+        );
+        // For pure servers, this is interesting, but mixed client/server will have spurious registrations here.
+        stat_handler.register(ServerReason::ParseError, ServerResponse::Ignore);
         return;
     }
 
@@ -89,34 +141,46 @@ async fn handle_packet<S: ServerSocket>(
             &state.csptp_state,
         )
     }) else {
-        // FIXME: Optionally log this
+        debug!("Could not generate response to csptp request.");
+        stat_handler.register(ServerReason::InternalError, ServerResponse::Ignore);
         return;
     };
 
     let mut send_buf = [0u8; MAX_MESSAGE_SIZE];
     let Ok(size) = response.serialize(&mut send_buf) else {
-        // Fixme: Optionally log this
+        debug!("Could not serialize response to csptp request.");
+        stat_handler.register(ServerReason::InternalError, ServerResponse::Ignore);
         return;
     };
     let Ok(send_timestamp) = socket.send_event(&send_buf[0..size], local, remote).await else {
-        // Fixme: Optionally log this
+        debug!("Could not send event message.");
+        stat_handler.register(ServerReason::SendError, ServerResponse::Ignore);
         return;
     };
 
     let Ok(follow_up) = CsptpMessage::new_follow_up(&response, send_timestamp) else {
-        // FIXME: Optionally log this
+        debug!("Could not generate follow up message.");
+        stat_handler.register(ServerReason::InternalError, ServerResponse::PartialRepsonse);
         return;
     };
 
     let mut send_buf = [0u8; MAX_MESSAGE_SIZE];
     let Ok(size) = follow_up.serialize(&mut send_buf) else {
-        // Fixme: Optionally log this
+        debug!("Could not serialize follow up message.");
+        stat_handler.register(ServerReason::InternalError, ServerResponse::PartialRepsonse);
         return;
     };
-    socket
+    if socket
         .send_general(&send_buf[0..size], local, remote)
         .await
-        .ok();
+        .is_ok()
+    {
+        trace!("Handled and responded to csptp request.");
+        stat_handler.register(ServerReason::Policy, ServerResponse::ProvideTime);
+    } else {
+        debug!("Could not send follow up message.");
+        stat_handler.register(ServerReason::SendError, ServerResponse::PartialRepsonse);
+    }
 }
 
 /// Result from receiving a packet from the server socket.
