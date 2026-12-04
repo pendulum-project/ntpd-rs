@@ -22,7 +22,7 @@ resolver = "3"
 
 # Global settings for our crates
 [workspace.package]
-version = "2.0.0-alpha.20261113"
+version = "2.0.0-alpha.20261204"
 edition = "2024"
 license = "Apache-2.0 OR MIT"
 repository = "https://github.com/trifectatechfoundation/statime"

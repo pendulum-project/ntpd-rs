@@ -1457,7 +1457,7 @@ checksum = "6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596"
 
 [[package]]
 name = "statime"
-version = "2.0.0-alpha.20261113"
+version = "2.0.0-alpha.20261204"
 dependencies = [
  "clock-steering",
  "hickory-resolver",
